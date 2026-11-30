@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Surzhyk Trainer v3</title>
+<style>
+:root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-btn: #21262d;
+      --bg-btn-hover: #30363d;
+      --border: #30363d;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --purple: #d2a8ff;
+      --green: #2ea043;
+      --green-border: #3fb950;
+      --red: #da3633;
+      --red-border: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .select-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, .audio-btn {
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .audio-btn {
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .audio-btn:active {
+      background: var(--bg-btn-hover);
+    }
+
+    .auto-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badges-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-left {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-badge {
+      background: #1f6feb;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .retry-badge {
+      background: #9e6a03;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .box-badge {
+      background: var(--bg-btn);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .dir-badge {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .prompt-text {
+      font-size: 1.75rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 10px 0 4px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .std-text {
+      font-size: 0.95rem;
+      color: var(--purple);
+      font-style: italic;
+      text-align: center;
+      min-height: 1.3em;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+
+    @media (hover: hover) {
+      .choice-btn:not(.locked):hover {
+        background: var(--bg-btn-hover);
+      }
+    }
+
+    .choice-num {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .choice-btn.btn-correct {
+      background-color: var(--green) !important;
+      border-color: var(--green-border) !important;
+      color: #ffffff !important;
+    }
+
+    .choice-btn.btn-correct .choice-num {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+    }
+
+    .choice-btn.btn-wrong {
+      background-color: var(--red) !important;
+      border-color: var(--red-border) !important;
+      color: #ffffff !important;
+    }
+
+    .choice-btn.btn-wrong .choice-num {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .feedback-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .feedback-note {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.38;
+    }
+
+    .skip-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 2px;
+      display: none;
+    }
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg-btn);color:var(--text-muted);border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:700;cursor:pointer}
+.chip.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.tr-text{font-size:1.05rem;color:var(--text-muted);font-style:italic;text-align:center;min-height:1.3em}
+.warn-badge{background:#d29922;color:#000;font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:5px;display:none}
+.badge-left{flex-wrap:wrap}
+.fb-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.next-btn,.reset-btn{background:var(--bg-btn);color:var(--text-main);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:.85rem;font-weight:700;cursor:pointer}
+.reset-btn{color:var(--text-muted);font-weight:600;font-size:.78rem}
+.feedback-box{cursor:default}
+.feedback-note{white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">
+    <div class="chips" id="chips"></div>
+    <div class="controls-row">
+      <div class="select-group">
+        <select id="modeSelect" aria-label="Quiz mode">
+          <option value="Mixed">Mode: Mixed</option>
+          <option value="UA -> EN">UA → EN</option>
+          <option value="EN -> UA">EN → UA</option>
+        </select>
+        <button type="button" class="audio-btn" id="speakBtn">🔊 Speak</button>
+        <label class="auto-label"><input type="checkbox" id="autoChk" /> Auto</label>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn">Reset progress</button>
+    </div>
+    <div class="stats-row" id="statsBar"></div>
+  </div>
+
+  <div class="card-box">
+    <div class="badges-row">
+      <div class="badge-left">
+        <span class="cat-badge" id="catBadge"></span>
+        <span class="retry-badge" id="retryBadge">🔁 RETRY</span>
+        <span class="warn-badge" id="warnBadge">⚠ UNVERIFIED</span>
+        <span class="box-badge" id="boxBadge"></span>
+      </div>
+      <span class="dir-badge" id="dirBadge"></span>
+    </div>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="tr-text" id="trText"></div>
+    <div class="std-text" id="stdText"></div>
+  </div>
+
+  <div class="choices-list" id="choicesList">
+    <button type="button" class="choice-btn"><span class="choice-num">1</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">2</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">3</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">4</span><span class="choice-label"></span></button>
+  </div>
+
+  <div class="feedback-box" id="feedbackBox">
+    <div class="feedback-title" id="fbTitle"></div>
+    <div class="feedback-note" id="fbNote"></div>
+    <div class="fb-actions">
+      <span class="skip-hint" id="skipHint" style="display:block;margin:0">Misses wait for you. Space / Enter / N = next</span>
+      <button type="button" class="next-btn" id="nextBtn">Next ▸</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "surzhyk_mobile_progress_v3";
+const OLD_KEYS = ["surzhyk_mobile_progress_v2", "surzhyk_progress"];
+const CATS = ["Everyday", "Slang", "Military", "Cooking", "Tech", "Verbs", "Expletives"];
+const BOX_W = { 1: 16, 2: 8, 3: 4, 4: 2, 5: 1 };
+const RETRY_GAP = 3, HITS_TO_CLEAR = 2, AUTO_NOTE = 6000, AUTO_PLAIN = 3500;
+
+// Card fields: ua, tr, en, cat, std (standard form), group (synonym cluster),
+// note, verify (true = unverified), say (speech override).
+const DECK = [{"ua":"Слава Україні!","tr":"Slava Ukrayini!","en":"Glory to Ukraine!","cat":"Everyday","group":"glory","note":"The greeting — answer is always 'Героям слава!'."},{"ua":"Героям слава!","tr":"Heroyam slava!","en":"Glory to the heroes!","cat":"Everyday","group":"glory","note":"The reply. Say them as a pair."},{"ua":"дякую","tr":"dyakuyu","en":"thank you","cat":"Everyday","note":"Pure Ukrainian — Russian would be 'spasibo'."},{"ua":"будь ласка","tr":"bud laska","en":"please / you're welcome","cat":"Everyday"},{"ua":"привіт","tr":"pryvit","en":"hi / hello","cat":"Everyday","group":"greet"},{"ua":"як справи?","tr":"yak spravy?","en":"how are you?","cat":"Everyday","group":"greet"},{"ua":"добре","tr":"dobre","en":"good / well","cat":"Everyday","group":["cool","okay"]},{"ua":"все буде добре","tr":"vse bude dobre","en":"everything will be fine","cat":"Everyday","group":"okay","note":"The essential phrase for keeping spirits steady."},{"ua":"так","tr":"tak","en":"yes","cat":"Everyday","note":"Ukrainian 'tak' — a Russian speaker would say 'da'. Classic switch marker."},{"ua":"ні","tr":"ni","en":"no","cat":"Everyday"},{"ua":"гроші","tr":"hroshi","en":"money","cat":"Everyday","group":"money","note":"Standard Ukrainian word for money (always plural)."},{"ua":"хліб","tr":"khlib","en":"bread","cat":"Everyday"},{"ua":"котик","tr":"kotyk","en":"kitty (also affectionate for soldiers)","cat":"Everyday"},{"ua":"шо","tr":"sho","en":"what?","std":"що","cat":"Everyday","note":"Dialectal/Surzhyk form of 'shcho' — the single most Surzhyk word there is."},{"ua":"давай","tr":"davay","en":"come on / let's go","cat":"Everyday","group":"go"},{"ua":"зара","tr":"zara","en":"in a sec / right now","std":"зараз","cat":"Slang","note":"Clipped from 'zaraz' (now)."},{"ua":"короче","tr":"koroche","en":"basically / in short","std":"коротше","cat":"Slang","group":"shortly","note":"Filler word that lives in Surzhyk speech rent-free."},{"ua":"тіпа","tr":"tipa","en":"like / kinda (filler)","std":"типу","cat":"Slang"},{"ua":"пацани","tr":"patsany","en":"the guys / lads","std":"хлопці","cat":"Slang","group":"dude"},{"ua":"чувак","tr":"chuvak","en":"dude","cat":"Slang","group":"dude"},{"ua":"прикольно","tr":"prykolno","en":"cool / funny","std":"цікаво / чудово","cat":"Slang","group":"cool","note":"Mild, everyday way to say something is cool or amusing."},{"ua":"офігенно","tr":"ofihenno","en":"awesome / amazing","std":"неймовірно / чудово","cat":"Slang","group":"cool","note":"Stronger slang for awesome without crossing into hard profanity."},{"ua":"хана","tr":"khana","en":"that's it — we're done for","cat":"Slang","group":"disaster"},{"ua":"капець","tr":"kapets","en":"a disaster / totally ruined","cat":"Slang","group":"disaster","note":"Mild — safe to say in front of grandma. Mostly."},{"ua":"блін","tr":"blin","en":"damn / shoot (mild)","cat":"Slang","group":"darn","note":"Literally 'pancake'. The polite stand-in for a stronger word."},{"ua":"тю","tr":"tyu","en":"pfft / whatever (dismissive)","cat":"Slang","note":"One syllable of pure Ukrainian dismissal or surprise."},{"ua":"бабки","tr":"babky","en":"cash / money (slang)","std":"гроші","cat":"Slang","group":"money","note":"Also literally means 'grandmas'. Context is everything."},{"ua":"лаве","tr":"lave","en":"money / dough (slang)","std":"гроші","cat":"Slang","group":["money","dough"],"note":"Romani-rooted slang for cash, common since the 90s."},{"ua":"поняв","tr":"ponyav","en":"got it / understood","std":"зрозумів","cat":"Slang","group":["okay","understand"],"note":"Direct Surzhyk calque from Russian 'понял', though 'зрозумів' is standard."},{"ua":"тіко","tr":"tiko","en":"only / just","std":"тільки","cat":"Slang","note":"Surzhyk clipping of 'tilky'."},{"ua":"зависати","tr":"zavysaty","en":"to hang out / chill (or freeze up)","cat":"Slang","group":"freeze"},{"ua":"шарити","tr":"sharyty","en":"to know one's stuff / understand deeply","std":"добре розумітися","cat":"Slang","group":"understand","note":"E.g., 'Він шарить у Лінуксі' (He really knows his Linux)."},{"ua":"ништяк","tr":"nyshtyak","en":"sweet / all good / nice score","std":"чудово / смаколик","cat":"Slang","group":["cool","okay"],"note":"Also used in plural ('ништяки') for goodies, snacks, or gear."},{"ua":"базарити","tr":"bazaryty","en":"to talk / shoot the breeze (slang)","std":"розмовляти / говорити","cat":"Slang","group":"talk","note":"Street slang: 'Фільтруй базар' = watch your mouth."},{"ua":"триндіти","tr":"tryndity","en":"to chatter / blabber on","std":"базікати","cat":"Slang","group":"talk","note":"Informal for talking too much or bullshitting."},{"ua":"галімий","tr":"halimyy","en":"crappy / low-quality / lame","std":"поганий / неякісний","cat":"Slang","group":"bad","note":"Classic 90s/2000s slang still used for cheap, fake, or lousy things."},{"ua":"відстій","tr":"vidstiy","en":"trash / total letdown / sucks","std":"непотріб / погано","cat":"Slang","group":["bad","disaster"],"note":"Literally 'sediment/dregs', used to mean 'that sucks'."},{"ua":"тупити","tr":"tupyty","en":"to zone out / act slow / lag","std":"повільно міркувати","cat":"Slang","group":"freeze","note":"Used for both people having a brain fart and slow computers."},{"ua":"морозитися","tr":"morozytysya","en":"to ghost / play dumb / ignore someone","std":"ігнорувати / уникати","cat":"Slang","note":"Literally 'to freeze oneself' — acting cold and pretending you didn't see the message. Usage is regional; verify before leaning on it.","verify":true},{"ua":"хавати","tr":"khavaty","en":"to scarf down / eat (slang)","std":"їсти","cat":"Slang","group":"eat","note":"Rough slang for eating, or gullibly believing nonsense ('піпл хаває')."},{"ua":"красава","tr":"krasava","en":"absolute legend / good job, man","std":"молодець","cat":"Slang","group":"cool","note":"High praise when a friend pulls off something solid."},{"ua":"ващє","tr":"vashche","en":"totally / at all / in general (Surzhyk)","std":"взагалі","cat":"Slang","note":"Heavy clipped Surzhyk from 'вообще'; standard Ukrainian is 'взагалі'."},{"ua":"карочє","tr":"karoche","en":"long story short / anyway (Surzhyk)","std":"коротше кажучи / словом","cat":"Slang","group":"shortly","note":"Spoken filler word used to jump to the punchline of a story."},{"ua":"нема базару","tr":"nema bazaru","en":"no problem / deal / say no more","std":"нема питань / домовилися","cat":"Slang","group":"okay","note":"Street confirmation meaning 'consider it done, no argument needed'."},{"ua":"стрьомно","tr":"stryomno","en":"sketchy / dodgy / nerve-wracking","std":"ризиковано / моторошно","cat":"Slang","note":"E.g., 'Мені якось стрьомно туди лізти' (Feels sketchy going in there). Spelled with 'ьо' — 'стрімно' is a different word meaning 'steeply / swiftly'."},{"ua":"втикати","tr":"vtykaty","en":"to stare blankly / space out / scroll mindlessly","std":"дивитися в одну точку / гаяти час","cat":"Slang","group":["freeze","look"],"note":"Grouped with 'тупити'—often used as 'втикати в телефон' (staring at your phone)."},{"ua":"дупля не різати","tr":"duplya ne rizaty","en":"to have zero clue / not get it at all","std":"зовсім не розуміти","cat":"Slang","group":"understand","note":"Unverified idiom — plausible, but I could not confirm the exact form. Meaning: not having a clue.","verify":true},{"ua":"ухилянт","tr":"ukhylyant","en":"draft dodger","std":"особа, що ухиляється від мобілізації","cat":"Military","note":"Yes — that Uhilant. Your kitten is named 'draft dodger'."},{"ua":"орки","tr":"orky","en":"orcs (Russian troops, derogatory)","std":"російські окупанти","cat":"Military","group":"enemy","note":"Tolkien did the branding; the war made it stick."},{"ua":"русня","tr":"rusnya","en":"the Russians (derogatory collective)","cat":"Military","group":"enemy"},{"ua":"кацап","tr":"katsap","en":"Russian (traditional Ukrainian pejorative)","cat":"Military","group":"enemy","note":"Centuries-old Ukrainian word for a Russian invader."},{"ua":"ватнік","tr":"vatnik","en":"pro-Kremlin zealot / 'quilted jacket'","cat":"Military","group":"enemy","note":"Literally a cheap cotton-padded jacket — shorthand for brainwashed."},{"ua":"бавовна","tr":"bavovna","en":"'cotton' — an explosion on Russian-held turf","std":"вибух","cat":"Military","note":"Mocking Russian state media's refusal to say 'vybukh' (explosion), calling it 'khlopok' (clap/cotton)."},{"ua":"тривога","tr":"tryvoha","en":"air raid alert","std":"повітряна тривога","cat":"Military","note":"The siren word on @raketa_trevoga and @kievinfo_kyiv."},{"ua":"відбій","tr":"vidbiy","en":"all-clear (end of air raid alert)","std":"відбій повітряної тривоги","cat":"Military","group":"quiet","note":"'Відбій тривоги' — the message everyone in Kyiv waits for."},{"ua":"приліт","tr":"prylit","en":"incoming strike / missile hit","std":"влучання","cat":"Military","note":"Literally 'arrival' — when a projectile gets through and hits."},{"ua":"збиття","tr":"zbyttya","en":"shootdown / successful air-defense interception","cat":"Military","note":"What @kievinfo_kyiv reports when PPO knocks a target out of the sky."},{"ua":"ППО","tr":"PPO","en":"air defense (Protypovitryana oborona)","std":"протиповітряна оборона","cat":"Military","note":"The crews keeping the sky off Kyiv's roofs.","say":"пе пе о"},{"ua":"РЕБ","tr":"REB","en":"electronic warfare / signal jamming","std":"засоби радіоелектронної боротьби","cat":"Military","note":"Radioelektronna borotba — scrambles drone links and GPS.","say":"реб"},{"ua":"КАБ","tr":"KAB","en":"guided aerial glide bomb","cat":"Military","note":"Kerovana aviatsiyna bomba — heavy winged bombs discussed daily on @osirskiy and @army_tv.","say":"каб"},{"ua":"мопед","tr":"moped","en":"Shahed kamikaze drone (slang)","std":"ударний БпЛА","cat":"Military","group":"shahed","note":"Named after the loud, two-stroke lawnmower/moped buzz of its engine."},{"ua":"шахед","tr":"shakhed","en":"Iranian-designed loitering munition drone","std":"дрон-камікадзе","cat":"Military","group":"shahed","note":"Also nicknamed 'мопед' — you'll see both in night alert channels."},{"ua":"пташка","tr":"ptashka","en":"'little bird' — a friendly drone","std":"безпілотник / квадрокоптер","cat":"Military","group":"friendly_drone","note":"Frontline term for Ukrainian recon or FPV drones."},{"ua":"дрон-перехоплювач","tr":"dron-perekhoplyuvach","en":"interceptor drone","cat":"Military","group":"friendly_drone","note":"High-speed Ukrainian FPV drones used to ram and destroy Shaheds mid-air."},{"ua":"на нулі","tr":"na nuli","en":"at the 'zero line' (the very front line)","cat":"Military","note":"Where the trenches face the enemy directly."},{"ua":"4.5.0","tr":"chotyry p'yat nul","en":"all quiet / everything is good (radio code)","std":"все спокійно","cat":"Military","group":["okay","quiet"],"note":"Reported as Ukrainian radio shorthand for 'calm, no incidents'. I could not confirm the origin, so check it before you use it.","verify":true,"say":"чотири п'ять нуль"},{"ua":"двохсотий (200-й)","tr":"dvokhsotyy","en":"KIA / killed in action","std":"загиблий","cat":"Military","note":"From military cargo code 'Cargo 200'. Often used as a verb for enemy losses: 'задвохсотити'."},{"ua":"трьохсотий (300-й)","tr":"trokhsotyy","en":"WIA / wounded in action","std":"поранений","cat":"Military","note":"From 'Cargo 300' — a wounded soldier needing medevac."},{"ua":"побратими","tr":"pobratymy","en":"brothers-in-arms","cat":"Military"},{"ua":"піксель","tr":"piksel","en":"Ukrainian Armed Forces digital camouflage uniform","std":"військова форма ЗСУ","cat":"Military","note":"'Одягнути піксель' means to join the military."},{"ua":"тепловізор (тепляк)","tr":"teplovizor (teplyak)","en":"thermal imaging scope / camera","cat":"Military","note":"Essential gear for spotting movement and drones at night."},{"ua":"турнікет","tr":"turniket","en":"tactical combat tourniquet (CAT)","cat":"Military","note":"Every soldier and civilian responder carries at least two."},{"ua":"вихід","tr":"vykhid","en":"outgoing artillery or mortar fire","std":"постріл / пуск","cat":"Military","note":"When you hear the thump of a launch: 'Це вихід чи приліт?' (Outgoing or incoming?)."},{"ua":"бронік","tr":"bronik","en":"body armor / plate carrier","std":"бронежилет","cat":"Military","note":"Frontline shorthand for a tactical vest with ballistic plates ('плитоноска')."},{"ua":"течик","tr":"techyk","en":"VW Transporter van (ubiquitous volunteer/frontline rig)","std":"мікроавтобус Фольксваген","cat":"Military","group":"vehicle","note":"Unverified. I could not confirm 'течик' as the nickname for the VW Transporter. Check it with someone who'd know.","verify":true},{"ua":"корч","tr":"korch","en":"beat-up old 4x4 or field truck that refuses to die","std":"старий позашляховик","cat":"Military","group":"vehicle","note":"Unverified. I could not confirm this as real frontline slang, so treat it with suspicion.","verify":true},{"ua":"смакота","tr":"smakota","en":"yum! / delicious food","cat":"Cooking","group":"food","note":"The Ukrainian equivalent of Marla texting 'Yum'."},{"ua":"смачного!","tr":"smachnoho!","en":"bon appétit! / enjoy your meal!","cat":"Cooking"},{"ua":"смажити","tr":"smazhyty","en":"to pan-fry / sear in a skillet","cat":"Cooking","group":"fry","note":"The standard verb for frying in a pan with oil, butter or fat."},{"ua":"жарити","tr":"zharyty","en":"to fry / roast (over heat or coals)","cat":"Cooking","group":"fry","note":"Perfectly good Ukrainian — it's in the dictionaries. 'смажити' is the standard verb for pan-frying; 'жарити' leans toward roasting and open heat, and it's the root of the spoken 'зажарка'."},{"ua":"тушкувати","tr":"tushkuvaty","en":"to braise / stew low and slow","cat":"Cooking","note":"How you cook goulash or tenderize meat in broth."},{"ua":"шкварки","tr":"shkvarky","en":"crispy rendered pork belly / salo cracklings","cat":"Cooking","note":"Fried in cast iron with onions — pure Ukrainian soul food."},{"ua":"засмажка","tr":"zasmazhka","en":"sautéed onion/carrot base for soup or borscht","cat":"Cooking","group":"mirepoix","note":"The flavor backbone of borscht, bean soup, and stews."},{"ua":"наваристий","tr":"navarystyy","en":"rich, thick, full-bodied (broth or soup)","cat":"Cooking","group":"broth","note":"High praise for a pot of bone broth or hotpot."},{"ua":"пательня","tr":"patelnya","en":"skillet / frying pan","cat":"Cooking","group":"pan","note":"Often called the 'purely Ukrainian' word, but 'сковорода' is in the standard dictionaries too."},{"ua":"чавун","tr":"chavun","en":"cast iron","cat":"Cooking","note":"'Чавунна пательня' — a cast-iron skillet."},{"ua":"підлива","tr":"pidlyva","en":"pan gravy / rich sauce","cat":"Cooking"},{"ua":"хрусткий","tr":"khrustkyy","en":"crispy / crunchy","cat":"Cooking","note":"Like the caramelized brown-sugar rim on a muffin or mayo-seared bun."},{"ua":"бульйон","tr":"bulyon","en":"broth / stock","cat":"Cooking","group":"broth"},{"ua":"оселедець","tr":"oseledets","en":"herring","cat":"Cooking","note":"Classic tinned or pickled fish staple served with dark bread and onions (also the traditional Cossack haircut)."},{"ua":"хрін","tr":"khrin","en":"horseradish","cat":"Cooking","note":"Essential with tinned fish, beets, and meat — also used as a mild slang euphemism ('what the hell')."},{"ua":"гірчиця","tr":"hirchytsya","en":"mustard","cat":"Cooking"},{"ua":"тісто","tr":"tisto","en":"dough / batter","cat":"Cooking","group":"dough"},{"ua":"пекти","tr":"pekty","en":"to bake","cat":"Cooking"},{"ua":"сковорода","tr":"skovoroda","en":"frying pan (the word Russian shares)","cat":"Cooking","group":"pan","note":"Standard Ukrainian as well — it's in the dictionaries. Some speakers prefer 'пательня' to avoid Russian-shared vocabulary; nobody will misunderstand either one."},{"ua":"юшка","tr":"yushka","en":"broth / rich soup liquid (or fish soup)","std":"бульйон / відвар","cat":"Cooking","group":"broth","note":"Traditional Ukrainian word for flavorful soup broth or outdoor campfire fish soup."},{"ua":"тушонка","tr":"tushonka","en":"canned braised meat (field ration staple)","std":"тушковане м'ясо","cat":"Cooking","note":"Backbone of camping, trench cooking, and quick skillet meals with buckwheat or pasta."},{"ua":"смаколик","tr":"smakolyk","en":"tasty treat / baked good / snack","std":"ласощі","cat":"Cooking","group":"food","note":"Warm, very Ukrainian word for cookies, muffins, or snacks sent to the front."},{"ua":"зажарка","tr":"zazharka","en":"fried onion & carrot soup base (spoken variant)","std":"засмажка","cat":"Cooking","group":"mirepoix","note":"Everyday spoken variant, modeled on Russian 'зажарка'. 'засмажка' is the standard Ukrainian form."},{"ua":"баняк","tr":"banyak","en":"large cooking pot / stockpot / cauldron","std":"велика каструля / казан","cat":"Cooking","note":"Classic soulful Western/Central Ukrainian word for a big soup or hotpot vessel."},{"ua":"бутер","tr":"buter","en":"open-faced sandwich (colloquial shorthand)","std":"канапка / бутерброд","cat":"Cooking","note":"Clipped from 'бутерброд'—perfect for pumpernickel with smoked trout or sardines."},{"ua":"хавчик","tr":"khavchyk","en":"grub / chow / snacks (slang)","std":"їжа / харчі","cat":"Cooking","group":"food","note":"Noun cousin of 'хавати'—camping food, field rations, or late-night kitchen raids."},{"ua":"пійло","tr":"piylo","en":"cheap booze / swill / rotgut","std":"неякісний напій","cat":"Cooking","note":"Literally livestock trough water, used jokingly for bottom-shelf liquor or terrible coffee."},{"ua":"айтішник (айтівець)","tr":"aytishnyk (aytivets)","en":"IT worker / software developer","cat":"Tech","note":"Ukraine's massive tech sector backbone."},{"ua":"хацкер","tr":"khatsker","en":"hacker (ironic/slang spelling)","std":"хакер","cat":"Tech","note":"Pronounced with a hard 'ts' — used playfully by sysadmins and cyber crews."},{"ua":"баг","tr":"bah","en":"software bug / code defect","std":"помилка в коді","cat":"Tech","note":"'Це не баг, це фіча' (It's not a bug, it's a feature)."},{"ua":"фіксити (пофіксити)","tr":"fiksyty (pofiksyty)","en":"to fix / patch a bug","std":"виправляти","cat":"Tech","note":"Used for everything from Python scripts to systemd services."},{"ua":"деплоїти","tr":"deployity","en":"to deploy code to a server","std":"розгортати","cat":"Tech"},{"ua":"продакшн (прод)","tr":"prodakshn (prod)","en":"production environment (live server)","std":"робоче середовище","cat":"Tech","note":"'Упав прод' — production just crashed."},{"ua":"фіча","tr":"ficha","en":"software feature","cat":"Tech","note":"'Це не баг, це фіча' — It's not a bug, it's a feature."},{"ua":"костиль","tr":"kostyl","en":"ugly code workaround / duct-tape fix","std":"милиця / тимчасове рішення","cat":"Tech","group":"kludge","note":"Literally 'a crutch' — hacky code that somehow keeps the bot running."},{"ua":"крашнутися","tr":"krashnutysya","en":"to crash / segfault","std":"аварійно завершитися","cat":"Tech","group":"freeze"},{"ua":"відвалитися","tr":"vidvalytysya","en":"to drop offline / disconnect unexpectedly","cat":"Tech","group":"freeze","note":"'Міст відвалився' — the bridge service dropped offline."},{"ua":"залізо","tr":"zalizo","en":"computer hardware ('iron')","std":"апаратне забезпечення","cat":"Tech","note":"CPUs, RAM, motherboards, and server rigs."},{"ua":"блекаут","tr":"blekaut","en":"power grid blackout","cat":"Tech","note":"When the grid drops and every developer switches to batteries."},{"ua":"павербанк","tr":"paverbank","en":"portable power bank / backup battery","cat":"Tech"},{"ua":"старлінк","tr":"starlink","en":"Starlink satellite terminal","cat":"Tech","note":"Keeps frontline units and blackout offices online."},{"ua":"логі (лог-файли)","tr":"lohi","en":"system / server logs","std":"журнали","cat":"Tech","note":"What you inspect with journalctl when a bot acts up."},{"ua":"сервак","tr":"servak","en":"server (slang)","std":"сервер","cat":"Tech"},{"ua":"опенсорс","tr":"opensors","en":"open-source software","cat":"Tech"},{"ua":"дрова","tr":"drova","en":"device drivers (tech slang)","std":"драйвери","cat":"Tech","note":"Literally 'firewood' — a pun on 'драйвери'. Tech slang shared with Russian."},{"ua":"милиця","tr":"mylytsya","en":"ugly code workaround / kludge ('crutch')","std":"тимчасове обхідне рішення","cat":"Tech","group":"kludge","note":"In Surzhyk often called 'костиль'; 'милиця' is the Ukrainian word for a hacky patch that works."},{"ua":"зависнути","tr":"zavysnuty","en":"to freeze / hang (app or OS)","std":"перестати відповідати","cat":"Tech","group":"freeze","note":"Used when a script or window locks up—or when you stay too long at a friend's place."},{"ua":"злити","tr":"zlyty","en":"to leak (data/source code) or throw a match","std":"оприлюднити / викласти у мережу","cat":"Tech","note":"E.g., 'Злили базу даних' (They leaked the database)."},{"ua":"прошивка","tr":"proshyvka","en":"firmware / custom ROM","std":"вбудоване програмне забезпечення","cat":"Tech","note":"Also used jokingly for someone's mindset or brainwashing ('імперська прошивка')."},{"ua":"стягнути","tr":"styahnuty","en":"to download / pull via torrent or git","std":"завантажити","cat":"Tech","note":"Literally 'to pull down'. The everyday word is 'скачати'; 'завантажити' is the formal one. 'стягнути' for downloads is not one I could confirm.","verify":true},{"ua":"термінал / консоль","tr":"terminal / konsol","en":"command-line terminal / shell","std":"командний рядок","cat":"Tech","note":"Where real Linux work happens instead of clicking around in a GUI."},{"ua":"скрипт","tr":"skrypt","en":"automation script (Python / Bash)","std":"сценарій автоматизації","cat":"Tech","note":"Everyone in Ukrainian IT says 'написати скрипт на Пайтоні', never 'сценарій'."},{"ua":"демон","tr":"demon","en":"background service / systemd daemon","std":"фонова служба","cat":"Tech","note":"E.g., 'Перезапусти демон через systemctl' (Restart the daemon via systemctl)."},{"ua":"бекап","tr":"bekap","en":"backup copy","std":"резервна копія","cat":"Tech","note":"Verb form: 'забекапити базу' (to back up the database)."},{"ua":"робити","tr":"robyty","en":"to do / to make","cat":"Verbs","group":"do"},{"ua":"їсти","tr":"yisty","en":"to eat","cat":"Verbs","group":"eat"},{"ua":"пити","tr":"pyty","en":"to drink","cat":"Verbs"},{"ua":"спати","tr":"spaty","en":"to sleep","cat":"Verbs"},{"ua":"йти","tr":"yty","en":"to go (on foot)","cat":"Verbs","group":"go"},{"ua":"їхати","tr":"yikhaty","en":"to go / to ride (by vehicle)","cat":"Verbs","group":"go"},{"ua":"говорити","tr":"hovoryty","en":"to speak / to talk","cat":"Verbs","group":"talk"},{"ua":"дивитися","tr":"dyvytysya","en":"to look / to watch","cat":"Verbs","group":"look"},{"ua":"слухати","tr":"slukhaty","en":"to listen","cat":"Verbs"},{"ua":"чекати","tr":"chekaty","en":"to wait","cat":"Verbs"},{"ua":"любити","tr":"lyubyty","en":"to love","cat":"Verbs"},{"ua":"хотіти","tr":"khotity","en":"to want","cat":"Verbs"},{"ua":"розуміти","tr":"rozumity","en":"to understand","cat":"Verbs","group":"understand","note":"The verb this whole trainer is building toward."},{"ua":"працювати","tr":"pratsyuvaty","en":"to work","cat":"Verbs","group":"do"},{"ua":"донатити","tr":"donatyty","en":"to donate (especially for generators/military aid)","cat":"Verbs"},{"ua":"бля","tr":"blya","en":"fuck (all-purpose)","cat":"Expletives","group":"darn","note":"The universal mat filler — punctuation, emphasis, despair."},{"ua":"піздець","tr":"pizdets","en":"total fuckup / completely screwed","std":"катастрофа / жах","cat":"Expletives","group":"disaster","note":"When 'kapets' grows up and gets a record."},{"ua":"сука","tr":"suka","en":"bitch","cat":"Expletives","group":"insult"},{"ua":"нахуй","tr":"nakhuy","en":"fuck off / to hell with it","cat":"Expletives","group":"go_away"},{"ua":"хуй","tr":"khuy","en":"dick (the noun everything in mat is built on)","cat":"Expletives"},{"ua":"курва","tr":"kurva","en":"whore — used as 'shit!'","cat":"Expletives","group":["bad","darn"],"note":"Polish import, huge in western Ukraine; more exclamation than insult now."},{"ua":"срака","tr":"sraka","en":"ass / arse","cat":"Expletives","group":["go_away","butt"],"note":"Vulgar but almost affectionate. Almost."},{"ua":"дупа","tr":"dupa","en":"butt","cat":"Expletives","group":"butt","note":"The mild end of the shelf — kids get away with this one."},{"ua":"пизда","tr":"pyzda","en":"cunt","cat":"Expletives","note":"The root the 'піздець' family grows from."},{"ua":"мудак","tr":"mudak","en":"asshole / dickhead","cat":"Expletives","group":"insult"},{"ua":"йобаний","tr":"yobanyy","en":"fucking (adjective)","cat":"Expletives","note":"The all-purpose intensifier — 'йобаний день' is a bad day in one word."},{"ua":"хуйня","tr":"khunya","en":"bullshit / crap","std":"дурниця / нісенітниця","cat":"Expletives","group":"bad","note":"What you call a thing, a situation, or a survey that won't pay."},{"ua":"охуєнно","tr":"okhuyenno","en":"fucking amazing","std":"надзвичайно добре","cat":"Expletives","group":"cool","note":"When 'офігенно' isn't strong enough."},{"ua":"заєбав","tr":"zayebav","en":"I'm fucking sick of it","cat":"Expletives","group":"annoy","note":"Past tense, third person, subject dropped — "(it) has pissed me off," the verb form of having had enough."},{"ua":"йди нахуй","tr":"ydy nakhuy","en":"go fuck yourself","cat":"Expletives","group":"go_away","note":"The sentence Snake Island made world-famous."},{"ua":"йоб твою мать","tr":"yob tvoyu mat","en":"fuck your mother","cat":"Expletives","group":"go_away","note":"Classic mat construction — old, ugly, and everywhere."},{"ua":"бляха-муха","tr":"blyakha-mukha","en":"damn it / son of a gun (family-friendly)","std":"хай йому грець","cat":"Expletives","group":"darn","note":"Classic last-second save when you start to say 'блядь' in front of your mother."},{"ua":"нафіга","tr":"nafiha","en":"what the hell for? / why on earth?","std":"навіщо","cat":"Expletives","note":"Milder sibling of 'нахуя'—used constantly when questioning a dumb idea."},{"ua":"задовбати","tr":"zadovbaty","en":"to pester to death / sick and tired of","std":"набриднути","cat":"Expletives","group":"annoy","note":"E.g., 'Мене це вже задовбало' (I'm sick to death of this)."},{"ua":"ідіть у сраку","tr":"idit u sraku","en":"kiss my ass / go to hell (authentic Ukrainian)","std":"йдіть геть","cat":"Expletives","group":"go_away","note":"Plural/polite 'go to hell'. Classic earthy Ukrainian profanity leans on anatomical and barnyard humor ('срака', 'дупа', 'лайно')."},{"ua":"лайно","tr":"layno","en":"shit / crap / garbage quality","std":"непотріб / екскременти","cat":"Expletives","group":"bad","note":"Grouped with 'галімий'/'відстій'; authentic Ukrainian word (unlike the Russian 'говно')."},{"ua":"заїбати","tr":"zayibaty","en":"to fuck with someone's head / exhaust completely","std":"страшенно набриднути / виснажити","cat":"Expletives","group":"annoy","note":"Grouped with 'задовбати'—the nuclear-strength version when your patience is at zero."},{"ua":"піздувати","tr":"pizduvaty","en":"to haul ass / trudge a long way / fuck off","std":"йти пішки / забиратися геть","cat":"Expletives","group":["go","go_away"],"note":"Unverified. Rough slang for slogging a long way on foot, e.g. 'піздувати три кілометри по болоту' — confirm the exact usage before repeating it.","verify":true}];
+const BY_UA = new Map(DECK.map(c => [c.ua, c]));
+const $ = id => document.getElementById(id);
+const groupsOf = c => !c.group ? [] : Array.isArray(c.group) ? c.group : [c.group];
+const shares = (a, b) => { const g = groupsOf(b); return groupsOf(a).some(x => g.includes(x)); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let S = { score: 0, answered: 0, streak: 0, best: 0, retry: [], boxes: {} };
+let cats = new Set(CATS), mode = "Mixed", dir = "UA -> EN";
+let card = null, opts = [], locked = false, timer = null, lastUa = null;
+
+// ---------------------------------------------------------- progress ----
+function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+    for (let i = 0; !raw && i < OLD_KEYS.length; i++) raw = localStorage.getItem(OLD_KEYS[i]);
+  } catch (e) {}
+  if (!raw) return;
+  try {
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== "object") return;
+    const n = { score: Number(p.score) || 0, streak: Number(p.streak) || 0, retry: [], boxes: {} };
+    n.answered = Math.max(Number(p.answered) || 0, n.score);
+    n.best = Math.max(Number(p.bestStreak || p.best_streak) || 0, n.streak);
+    const items = p.retryQueue || p.retry_queue || p.retry || [], seen = new Set();
+    for (const it of Array.isArray(items) ? items : []) {
+      const ua = typeof it === "string" ? it : (it && it.ua) ? String(it.ua) : null;
+      if (!ua || !BY_UA.has(ua) || seen.has(ua)) continue;
+      seen.add(ua);
+      const o = typeof it === "object" ? it : {};
+      n.retry.push({ ua, due_in: Number.isFinite(o.due_in) ? Math.max(0, o.due_in) : RETRY_GAP,
+                     hits: Number.isFinite(o.hits) ? Math.max(0, o.hits) : 0 });
+    }
+    if (p.boxes && typeof p.boxes === "object")
+      for (const [k, v] of Object.entries(p.boxes))
+        if (BY_UA.has(k)) n.boxes[k] = Math.min(5, Math.max(1, parseInt(v, 10) || 1));
+    S = n;
+  } catch (e) {}
+}
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      score: S.score, answered: S.answered, streak: S.streak, bestStreak: S.best,
+      retryQueue: S.retry, boxes: S.boxes }));
+  } catch (e) {}
+}
+const box = ua => S.boxes[ua] || 1;
+
+// ------------------------------------------------------------ engine ----
+function activePool() {
+  const p = DECK.filter(c => cats.has(c.cat));
+  return p.length ? p : DECK;
+}
+function pick(pool) {
+  const byUa = new Map(pool.map(c => [c.ua, c]));
+  for (const r of S.retry)
+    if (r.due_in <= 0 && byUa.has(r.ua) && (r.ua !== lastUa || pool.length === 1)) {
+      lastUa = r.ua; return [byUa.get(r.ua), true];
+    }
+  let cands = pool.filter(c => c.ua !== lastUa);
+  if (!cands.length) cands = pool;
+  const w = cands.map(c => BOX_W[box(c.ua)]);
+  let x = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
+  for (; i < cands.length - 1; i++) { x -= w[i]; if (x < 0) break; }
+  lastUa = cands[i].ua;
+  return [cands[i], false];
+}
+function choices(c) {
+  // Wrong answers never share a synonym group or an English meaning with the right one.
+  const ok = DECK.filter(d => d.ua !== c.ua && d.en !== c.en && !shares(d, c));
+  const same = ok.filter(d => d.cat === c.cat);
+  return shuffle(shuffle(same.length >= 3 ? same : ok).slice(0, 3).concat([c]));
+}
+function grade(c, correct) {
+  const ua = c.ua;
+  S.answered++;
+  const entry = S.retry.find(r => r.ua === ua);
+  for (const r of S.retry) if (r !== entry && r.due_in > 0) r.due_in--;
+  let msg;
+  if (correct) {
+    S.score++; S.streak++; S.best = Math.max(S.best, S.streak);
+    S.boxes[ua] = Math.min(5, box(ua) + 1);
+    if (entry) {
+      entry.hits++;
+      if (entry.hits >= HITS_TO_CLEAR) {
+        S.retry = S.retry.filter(r => r !== entry);
+        msg = `Cleared from the retry queue (${HITS_TO_CLEAR}/${HITS_TO_CLEAR}).`;
+      } else {
+        entry.due_in = RETRY_GAP;
+        msg = `Retry hit ${entry.hits}/${HITS_TO_CLEAR} — back in ${RETRY_GAP} cards.`;
+      }
+    } else msg = `Moved up to box ${S.boxes[ua]}/5.`;
+  } else {
+    S.streak = 0; S.boxes[ua] = 1;
+    if (entry) { entry.due_in = RETRY_GAP; entry.hits = 0; }
+    else S.retry.push({ ua, due_in: RETRY_GAP, hits: 0 });
+    msg = `Back to box 1 — retry in ${RETRY_GAP} cards.`;
+  }
+  save();
+  return msg;
+}
+
+// ------------------------------------------------------------- voice ----
+const sayFor = c => c.say || c.ua.split("(")[0].split(" / ")[0].replace(/[!?.\s]+$/, "").trim();
+function speak() {
+  if (!("speechSynthesis" in window) || !card) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(sayFor(card));
+    u.lang = "uk-UA"; u.rate = 0.92;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("uk"));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------- ui ----
+const btns = Array.from(document.querySelectorAll(".choice-btn"));
+const labels = btns.map(b => b.querySelector(".choice-label"));
+
+function stats() {
+  const m = DECK.filter(c => box(c.ua) >= 4).length;
+  const acc = S.answered ? Math.floor(100 * S.score / S.answered) + "%" : "—";
+  $("statsBar").innerHTML = "";
+  for (const t of [`Score ${S.score}/${S.answered} (${acc})`, `Streak ${S.streak} (best ${S.best})`,
+                   `Retry ${S.retry.length}`, `Mastered ${m}/${DECK.length}`]) {
+    const s = document.createElement("span"); s.textContent = t; $("statsBar").appendChild(s);
+  }
+}
+function setFeedback(title, color, note) {
+  $("fbTitle").textContent = title; $("fbTitle").style.color = color || ""; $("fbNote").textContent = note || "";
+}
+function next() {
+  clearTimeout(timer); timer = null;
+  const pool = activePool();
+  const [c, isRetry] = pick(pool);
+  card = c;
+  dir = mode === "Mixed" ? (Math.random() < 0.5 ? "UA -> EN" : "EN -> UA") : mode;
+  opts = choices(c);
+  locked = false;
+
+  $("catBadge").textContent = c.cat;
+  $("retryBadge").style.display = isRetry ? "inline-block" : "none";
+  $("warnBadge").style.display = c.verify ? "inline-block" : "none";
+  $("boxBadge").textContent = `Box ${box(c.ua)}/5`;
+  $("dirBadge").textContent = `${dir.replace("->", "→")} · ${pool.length} cards`;
+
+  if (dir === "UA -> EN") {
+    $("promptText").textContent = c.ua;
+    $("trText").textContent = c.tr;
+    $("stdText").textContent = c.std && c.std !== c.ua ? "Standard Ukrainian: " + c.std : "";
+    opts.forEach((o, i) => labels[i].textContent = o.en);
+    if ($("autoChk").checked) speak();
+  } else {
+    $("promptText").textContent = c.en;
+    $("trText").textContent = "";
+    $("stdText").textContent = "Pick the Ukrainian / Surzhyk word";
+    opts.forEach((o, i) => labels[i].textContent = `${o.ua}  (${o.tr})`);
+  }
+  $("promptText").style.color = "";
+  btns.forEach(b => b.classList.remove("btn-correct", "btn-wrong", "locked"));
+  setFeedback("Tap an answer (or press 1-4)", "", "");
+  stats();
+}
+function check(i) {
+  if (locked || !card || i < 0 || i >= opts.length) return;
+  locked = true;
+  const correct = opts[i].ua === card.ua;
+  const right = opts.findIndex(o => o.ua === card.ua);
+  btns.forEach(b => b.classList.add("locked"));
+  btns[i].classList.add(correct ? "btn-correct" : "btn-wrong");
+  if (!correct) btns[right].classList.add("btn-correct");
+
+  const status = grade(card, correct);
+  let reveal = `${card.ua}  (${card.tr})`;
+  if (card.std && card.std !== card.ua) reveal += `  |  Standard: ${card.std}`;
+  $("stdText").textContent = reveal;
+
+  const notes = [];
+  if (card.note) notes.push("💡 " + card.note);
+  if (card.verify) notes.push("⚠ Unverified card — confirm it before you trust it.");
+  if (correct) {
+    $("promptText").style.color = "#7dd87d";
+    setFeedback("✔ Точно! (Exactly!) — " + status, "#3fb950", notes.join("\n"));
+    timer = setTimeout(next, card.note ? AUTO_NOTE : AUTO_PLAIN);
+  } else {
+    $("promptText").style.color = "#e57373";
+    setFeedback(`✘ Мимо! (Missed) — ${card.ua} = ${card.en}. ${status}`, "#f85149", notes.join("\n"));
+  }
+  if (dir === "EN -> UA" && $("autoChk").checked) speak();
+  stats();
+}
+function advance() { clearTimeout(timer); timer = null; next(); }
+
+// ------------------------------------------------------------ wiring ----
+const chipsEl = $("chips");
+CATS.forEach(cat => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip on"; b.textContent = cat;
+  b.onclick = () => {
+    if (cats.has(cat)) { if (cats.size === 1) return; cats.delete(cat); } else cats.add(cat);
+    b.classList.toggle("on", cats.has(cat));
+    advance();
+  };
+  chipsEl.appendChild(b);
+});
+btns.forEach((b, i) => b.addEventListener("click", () => check(i)));
+$("modeSelect").onchange = e => { mode = e.target.value; advance(); };
+$("speakBtn").onclick = speak;
+$("nextBtn").onclick = advance;
+$("feedbackBox").addEventListener("click", e => { if (locked && e.target.id !== "nextBtn") advance(); });
+$("resetBtn").onclick = () => {
+  if (!confirm("Wipe score, streak, boxes and the retry queue?")) return;
+  S = { score: 0, answered: 0, streak: 0, best: 0, retry: [], boxes: {} };
+  save(); stats(); setFeedback("Progress wiped.", "", "");
+};
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("select,input")) return;
+  if (e.key >= "1" && e.key <= "4") { e.preventDefault(); check(Number(e.key) - 1); }
+  else if (e.key === " " || e.key === "Enter" || e.key === "n" || e.key === "N") { e.preventDefault(); advance(); }
+  else if (e.key === "r" || e.key === "R") speak();
+});
+if (!("speechSynthesis" in window)) { $("speakBtn").disabled = true; $("speakBtn").textContent = "🔇 No voice"; }
+
+document.title = `Surzhyk Trainer v3 — ${DECK.length} cards`;
+load();
+next();
+</script>
+</body>
+</html>
