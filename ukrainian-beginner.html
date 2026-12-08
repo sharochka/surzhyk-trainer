@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ukrainian Trainer — Beginner</title>
+<style>
+:root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-btn: #21262d;
+      --bg-btn-hover: #30363d;
+      --border: #30363d;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --purple: #d2a8ff;
+      --green: #2ea043;
+      --green-border: #3fb950;
+      --red: #da3633;
+      --red-border: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .select-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, .audio-btn {
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .audio-btn {
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .audio-btn:active {
+      background: var(--bg-btn-hover);
+    }
+
+    .auto-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badges-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-left {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-badge {
+      background: #1f6feb;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .retry-badge {
+      background: #9e6a03;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .box-badge {
+      background: var(--bg-btn);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .dir-badge {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .prompt-text {
+      font-size: 1.75rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 10px 0 4px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .std-text {
+      font-size: 0.95rem;
+      color: var(--purple);
+      font-style: italic;
+      text-align: center;
+      min-height: 1.3em;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+
+    @media (hover: hover) {
+      .choice-btn:not(.locked):hover {
+        background: var(--bg-btn-hover);
+      }
+    }
+
+    .choice-num {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .choice-btn.btn-correct {
+      background-color: var(--green) !important;
+      border-color: var(--green-border) !important;
+      color: #ffffff !important;
+    }
+
+    .choice-btn.btn-correct .choice-num {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+    }
+
+    .choice-btn.btn-wrong {
+      background-color: var(--red) !important;
+      border-color: var(--red-border) !important;
+      color: #ffffff !important;
+    }
+
+    .choice-btn.btn-wrong .choice-num {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .feedback-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .feedback-note {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.38;
+    }
+
+    .skip-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 2px;
+      display: none;
+    }
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg-btn);color:var(--text-muted);border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:700;cursor:pointer}
+.chip.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.tr-text{font-size:1.05rem;color:var(--text-muted);font-style:italic;text-align:center;min-height:1.3em}
+.warn-badge{background:#d29922;color:#000;font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:5px;display:none}
+.badge-left{flex-wrap:wrap}
+.fb-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.next-btn,.reset-btn{background:var(--bg-btn);color:var(--text-main);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:.85rem;font-weight:700;cursor:pointer}
+.reset-btn{color:var(--text-muted);font-weight:600;font-size:.78rem}
+.feedback-box{cursor:default}
+.feedback-note{white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">
+    <div class="chips" id="chips"></div>
+    <div class="controls-row">
+      <div class="select-group">
+        <select id="modeSelect" aria-label="Quiz mode">
+          <option value="Mixed">Mode: Mixed</option>
+          <option value="UA -> EN">UA → EN</option>
+          <option value="EN -> UA">EN → UA</option>
+        </select>
+        <button type="button" class="audio-btn" id="speakBtn">🔊 Speak</button>
+        <label class="auto-label"><input type="checkbox" id="autoChk" /> Auto</label>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn">Reset progress</button>
+    </div>
+    <div class="stats-row" id="statsBar"></div>
+  </div>
+
+  <div class="card-box">
+    <div class="badges-row">
+      <div class="badge-left">
+        <span class="cat-badge" id="catBadge"></span>
+        <span class="retry-badge" id="retryBadge">🔁 RETRY</span>
+        <span class="warn-badge" id="warnBadge">⚠ UNVERIFIED</span>
+        <span class="box-badge" id="boxBadge"></span>
+      </div>
+      <span class="dir-badge" id="dirBadge"></span>
+    </div>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="tr-text" id="trText"></div>
+    <div class="std-text" id="stdText"></div>
+  </div>
+
+  <div class="choices-list" id="choicesList">
+    <button type="button" class="choice-btn"><span class="choice-num">1</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">2</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">3</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">4</span><span class="choice-label"></span></button>
+  </div>
+
+  <div class="feedback-box" id="feedbackBox">
+    <div class="feedback-title" id="fbTitle"></div>
+    <div class="feedback-note" id="fbNote"></div>
+    <div class="fb-actions">
+      <span class="skip-hint" id="skipHint" style="display:block;margin:0">Misses wait for you. Space / Enter / N = next</span>
+      <button type="button" class="next-btn" id="nextBtn">Next ▸</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "ukrainian_beginner_progress_v1";
+const OLD_KEYS = [];
+const CATS = ["Alphabet", "Tourist", "War"];
+const BOX_W = { 1: 16, 2: 8, 3: 4, 4: 2, 5: 1 };
+const RETRY_GAP = 3, HITS_TO_CLEAR = 2, AUTO_NOTE = 6000, AUTO_PLAIN = 3500;
+
+// Card fields: ua, tr, en, cat, std (standard form), group (synonym cluster),
+// note, verify (true = unverified), say (speech override).
+const DECK = [{"cat":"Alphabet","en":"A — sounds like 'a' in father","note":"Same sound as the 'a' in 'father'. The first letter of the alphabet.","tr":"a","ua":"А а"},{"cat":"Alphabet","en":"B — sounds like 'b' in bed","tr":"b","ua":"Б б"},{"cat":"Alphabet","en":"V — sounds like 'v' in van","note":"At the end of a word, or before a consonant, it softens toward a 'w' sound.","tr":"v","ua":"В в"},{"cat":"Alphabet","en":"H — a breathy 'h', not a hard g","note":"The famous one. Ukrainian г is a breathy h from the throat: голова is 'holova' (head), not 'golova'. Russian г is the hard g.","tr":"h","ua":"Г г"},{"cat":"Alphabet","en":"G — the hard 'g' in go (rare letter)","note":"The rarest letter — dropped under the Soviets, restored after independence. Mostly loanwords and names: Ґданськ (Gdansk).","tr":"g","ua":"Ґ ґ"},{"cat":"Alphabet","en":"D — sounds like 'd' in dog","tr":"d","ua":"Д д"},{"cat":"Alphabet","en":"E — sounds like 'e' in met","tr":"e","ua":"Е е"},{"cat":"Alphabet","en":"YE — sounds like 'ye' in yes","note":"One letter, two sounds: y + e. Євро = 'yevro' (euro).","tr":"ye","ua":"Є є"},{"cat":"Alphabet","en":"ZH — sounds like 'zh' in measure","note":"The sound in the middle of 'measure' and 'vision'. Житомир = Zhytomyr.","tr":"zh","ua":"Ж ж"},{"cat":"Alphabet","en":"Z — sounds like 'z' in zoo","tr":"z","ua":"З з"},{"cat":"Alphabet","en":"Y — a deep 'ih', like 'i' in bit from the throat","note":"No exact English match. Say the 'i' in 'bit', but relax it deeper in the throat. This is the letter that trips up Russian speakers too.","tr":"y","ua":"И и"},{"cat":"Alphabet","en":"I — sounds like 'ee' in see","note":"Looks like the English letter i and sounds like 'ee'. Trap: Ukrainian і makes roughly the sound Russian writes with its own и.","tr":"i","ua":"І і"},{"cat":"Alphabet","en":"YI — sounds like 'yee', as in Kyiv","note":"Two dots, sounds 'yee'. It is the last letter of Київ (Kyiv) — that is why Kyiv ends the way it does.","tr":"yi","ua":"Ї ї"},{"cat":"Alphabet","en":"Y (short) — the glide at the end of 'boy'","note":"A short glide, never a full vowel. It starts words like йога (yoga) and ends them like чай (chai/tea).","tr":"y","ua":"Й й"},{"cat":"Alphabet","en":"K — sounds like 'k' in kite","tr":"k","ua":"К к"},{"cat":"Alphabet","en":"L — sounds like 'l' in love","tr":"l","ua":"Л л"},{"cat":"Alphabet","en":"M — sounds like 'm' in mother","tr":"m","ua":"М м"},{"cat":"Alphabet","en":"N — sounds like 'n' in nose","tr":"n","ua":"Н н"},{"cat":"Alphabet","en":"O — a full, round 'o', never swallowed","note":"Ukrainian о is always pronounced fully, even unstressed — unlike Russian, which mumbles it toward 'a'.","tr":"o","ua":"О о"},{"cat":"Alphabet","en":"P — sounds like 'p' in pen","tr":"p","ua":"П п"},{"cat":"Alphabet","en":"R — a rolled, trilled r","note":"Trilled with the tip of the tongue, like Spanish 'rr'. One tap is fine to start.","tr":"r","ua":"Р р"},{"cat":"Alphabet","en":"S — sounds like 's' in sun","note":"Looks like the English letter C but sounds like S. Classic beginner trap on signs.","tr":"s","ua":"С с"},{"cat":"Alphabet","en":"T — sounds like 't' in top","tr":"t","ua":"Т т"},{"cat":"Alphabet","en":"U — sounds like 'oo' in boot","tr":"u","ua":"У у"},{"cat":"Alphabet","en":"F — sounds like 'f' in fish","tr":"f","ua":"Ф ф"},{"cat":"Alphabet","en":"KH — a throaty h, like 'loch'","note":"From the back of the throat — the 'ch' in Scottish 'loch'. Хліб (khlib) means bread.","tr":"kh","ua":"Х х"},{"cat":"Alphabet","en":"TS — sounds like 'ts' in cats","tr":"ts","ua":"Ц ц"},{"cat":"Alphabet","en":"CH — sounds like 'ch' in church","tr":"ch","ua":"Ч ч"},{"cat":"Alphabet","en":"SH — sounds like 'sh' in ship","tr":"sh","ua":"Ш ш"},{"cat":"Alphabet","en":"SHCH — 'sh' and 'ch' said together","note":"One letter, two sounds run together: sh+ch. Борщ (borshch) ends with it — that is why 'borscht' picked up the extra t in English.","tr":"shch","ua":"Щ щ"},{"cat":"Alphabet","en":"the soft sign — no sound of its own","note":"Never starts a word and makes no sound. It softens the consonant before it — watch for it at the ends of words like день (den, day).","say":"день","tr":"—","ua":"Ь ь"},{"cat":"Alphabet","en":"YU — sounds like 'yu' in yule","tr":"yu","ua":"Ю ю"},{"cat":"Alphabet","en":"YA — sounds like 'ya' in yard","tr":"ya","ua":"Я я"},{"cat":"Tourist","en":"hello / hi","group":"greet","tr":"pryvit","ua":"привіт"},{"cat":"Tourist","en":"good morning","group":"daypart","tr":"dobroho ranku","ua":"доброго ранку"},{"cat":"Tourist","en":"good day / good afternoon","group":"daypart","note":"The all-purpose daytime greeting, safe from late morning to early evening.","tr":"dobryy den","ua":"добрий день"},{"cat":"Tourist","en":"good evening","group":"daypart","tr":"dobryy vechir","ua":"добрий вечір"},{"cat":"Tourist","en":"good night (when parting for sleep)","group":"daypart","tr":"na dobranich","ua":"на добраніч"},{"cat":"Tourist","en":"goodbye (polite)","group":"bye","tr":"do pobachennya","ua":"до побачення"},{"cat":"Tourist","en":"bye (informal)","group":"bye","tr":"buvay","ua":"бувай"},{"cat":"Tourist","en":"thank you","group":"thanks","note":"Pure Ukrainian — Russian would be 'spasibo'.","tr":"dyakuyu","ua":"дякую"},{"cat":"Tourist","en":"thank you very much","group":"thanks","tr":"duzhe dyakuyu","ua":"дуже дякую"},{"cat":"Tourist","en":"please / you're welcome","note":"One phrase does both jobs — 'please' when asking, 'you're welcome' when answering thanks.","tr":"bud laska","ua":"будь ласка"},{"cat":"Tourist","en":"excuse me / I'm sorry","group":"sorry","tr":"pereproshuyu","ua":"перепрошую"},{"cat":"Tourist","en":"excuse me (to get attention, polite)","group":"sorry","tr":"vybachte","ua":"вибачте"},{"cat":"Tourist","en":"yes","group":"yesno","note":"A Russian speaker would say 'da'. Hearing 'tak' is one of the quickest tells that someone is speaking Ukrainian.","tr":"tak","ua":"так"},{"cat":"Tourist","en":"no","group":"yesno","tr":"ni","ua":"ні"},{"cat":"Tourist","en":"maybe / possibly","tr":"mozhlyvo","ua":"можливо"},{"cat":"Tourist","en":"how are you?","group":"greet","tr":"yak spravy?","ua":"як справи?"},{"cat":"Tourist","en":"fine, thanks","tr":"dobre, dyakuyu","ua":"добре, дякую"},{"cat":"Tourist","en":"what is your name? (polite)","tr":"yak vas zvaty?","ua":"як вас звати?"},{"cat":"Tourist","en":"my name is...","tr":"mene zvaty...","ua":"мене звати..."},{"cat":"Tourist","en":"I am from America","tr":"ya z Ameryky","ua":"я з Америки"},{"cat":"Tourist","en":"do you speak English?","tr":"vy hovoryte anhliyskoyu?","ua":"ви говорите англійською?"},{"cat":"Tourist","en":"I don't understand","group":"understand","tr":"ya ne rozumiyu","ua":"я не розумію"},{"cat":"Tourist","en":"I don't speak Ukrainian","group":"understand","tr":"ya ne hovoryu ukrayinskoyu","ua":"я не говорю українською"},{"cat":"Tourist","en":"please say that again","group":"understand","tr":"povtorit, bud laska","ua":"повторіть, будь ласка"},{"cat":"Tourist","en":"more slowly, please","group":"understand","tr":"povilnishe, bud laska","ua":"повільніше, будь ласка"},{"cat":"Tourist","en":"where is...?","group":"where","tr":"de...?","ua":"де...?"},{"cat":"Tourist","en":"where is the bathroom?","group":"where","tr":"de tualet?","ua":"де туалет?"},{"cat":"Tourist","en":"where is the train station?","group":"where","tr":"de vokzal?","ua":"де вокзал?"},{"cat":"Tourist","en":"how much does this cost?","tr":"skilky tse koshtuye?","ua":"скільки це коштує?"},{"cat":"Tourist","en":"expensive","group":"price","tr":"doroho","ua":"дорого"},{"cat":"Tourist","en":"cheap","group":"price","tr":"deshevo","ua":"дешево"},{"cat":"Tourist","en":"the check, please","tr":"rakhunok, bud laska","ua":"рахунок, будь ласка"},{"cat":"Tourist","en":"help!","group":"help","tr":"dopomozhit!","ua":"допоможіть!"},{"cat":"Tourist","en":"I need help","group":"help","tr":"meni potribna dopomoha","ua":"мені потрібна допомога"},{"cat":"Tourist","en":"call a doctor","group":"help","tr":"vyklychte likarya","ua":"викличте лікаря"},{"cat":"Tourist","en":"pharmacy","group":"place","tr":"apteka","ua":"аптека"},{"cat":"Tourist","en":"hospital","group":"place","tr":"likarnya","ua":"лікарня"},{"cat":"Tourist","en":"hotel","group":"place","tr":"hotel","ua":"готель"},{"cat":"Tourist","en":"water","group":"drink","tr":"voda","ua":"вода"},{"cat":"Tourist","en":"coffee","group":"drink","tr":"kava","ua":"кава"},{"cat":"Tourist","en":"tea","group":"drink","tr":"chay","ua":"чай"},{"cat":"Tourist","en":"without sugar","note":"Handy at every café counter in the country.","tr":"bez tsukru","ua":"без цукру"},{"cat":"Tourist","en":"bread","tr":"khlib","ua":"хліб"},{"cat":"Tourist","en":"bon appétit! / enjoy your meal!","tr":"smachnoho!","ua":"смачного!"},{"cat":"Tourist","en":"to the left","group":"direction","tr":"livoruch","ua":"ліворуч"},{"cat":"Tourist","en":"to the right","group":"direction","tr":"pravoruch","ua":"праворуч"},{"cat":"Tourist","en":"straight ahead","group":"direction","tr":"pryamo","ua":"прямо"},{"cat":"Tourist","en":"far","group":"distance","tr":"daleko","ua":"далеко"},{"cat":"Tourist","en":"near / close by","group":"distance","tr":"blyzko","ua":"близько"},{"cat":"Tourist","en":"today","group":"time","tr":"syohodni","ua":"сьогодні"},{"cat":"Tourist","en":"tomorrow","group":"time","tr":"zavtra","ua":"завтра"},{"cat":"Tourist","en":"yesterday","group":"time","tr":"vchora","ua":"вчора"},{"cat":"Tourist","en":"now / right now","group":"time","tr":"zaraz","ua":"зараз"},{"cat":"Tourist","en":"later","group":"time","tr":"potim","ua":"потім"},{"cat":"Tourist","en":"open (on a shop sign)","group":"sign","tr":"vidkryto","ua":"відкрито"},{"cat":"Tourist","en":"closed (on a shop sign)","group":"sign","tr":"zachyneno","ua":"зачинено"},{"cat":"Tourist","en":"entrance (sign)","group":"sign","tr":"vkhid","ua":"вхід"},{"cat":"Tourist","en":"exit (sign)","group":"sign","tr":"vykhid","ua":"вихід"},{"cat":"Tourist","en":"one (1)","group":"number","tr":"odyn","ua":"один"},{"cat":"Tourist","en":"two (2)","group":"number","tr":"dva","ua":"два"},{"cat":"Tourist","en":"three (3)","group":"number","tr":"try","ua":"три"},{"cat":"Tourist","en":"four (4)","group":"number","tr":"chotyry","ua":"чотири"},{"cat":"Tourist","en":"five (5)","group":"number","tr":"pyat","ua":"п'ять"},{"cat":"Tourist","en":"six (6)","group":"number","tr":"shist","ua":"шість"},{"cat":"Tourist","en":"seven (7)","group":"number","tr":"sim","ua":"сім"},{"cat":"Tourist","en":"eight (8)","group":"number","tr":"visim","ua":"вісім"},{"cat":"Tourist","en":"nine (9)","group":"number","tr":"devyat","ua":"дев'ять"},{"cat":"Tourist","en":"ten (10)","group":"number","tr":"desyat","ua":"десять"},{"cat":"Tourist","en":"one hundred (100)","group":"number","tr":"sto","ua":"сто"},{"cat":"Tourist","en":"one thousand (1000)","group":"number","tr":"tysyacha","ua":"тисяча"},{"cat":"War","en":"Glory to Ukraine!","group":"glory","note":"The greeting heard everywhere since 2014. The answer is always 'Героям слава!'.","tr":"Slava Ukrayini!","ua":"Слава Україні!"},{"cat":"War","en":"Glory to the heroes!","group":"glory","note":"The reply to 'Слава Україні!'. Say them as a pair.","tr":"Heroyam slava!","ua":"Героям слава!"},{"cat":"War","en":"Good evening, we are from Ukraine","note":"Zelenskyy's signature opening to his nightly wartime addresses.","tr":"Dobroho vechora, my z Ukrayiny","ua":"Доброго вечора, ми з України"},{"cat":"War","en":"victory","tr":"peremoha","ua":"перемога"},{"cat":"War","en":"the Armed Forces of Ukraine (acronym)","say":"зе ес у","std":"Збройні сили України","tr":"ZSU","ua":"ЗСУ"},{"cat":"War","en":"air raid alert (full phrase)","group":"alert","tr":"povitryana tryvoha","ua":"повітряна тривога"},{"cat":"War","en":"alert / alarm","group":"alert","tr":"tryvoha","ua":"тривога"},{"cat":"War","en":"all-clear (the alert is over)","group":"alert","note":"The message everyone in Kyiv waits for after a raid.","tr":"vidbiy tryvohy","ua":"відбій тривоги"},{"cat":"War","en":"shelter","group":"shelter","note":"The word on the signs pointing to safety during an alert.","tr":"ukryttya","ua":"укриття"},{"cat":"War","en":"bomb shelter","group":"shelter","tr":"bomboskhovyshche","ua":"бомбосховище"},{"cat":"War","en":"basement (where people shelter)","group":"shelter","tr":"pidval","ua":"підвал"},{"cat":"War","en":"missile / rocket","group":"weapon","tr":"raketa","ua":"ракета"},{"cat":"War","en":"drone","group":"weapon","tr":"dron","ua":"дрон"},{"cat":"War","en":"Shahed — Iranian-designed kamikaze drone","group":"weapon","note":"The slow, loud loitering drones Russia sends at Ukrainian cities most nights. Nicknamed 'мопед' (moped) for the engine buzz.","tr":"shakhed","ua":"шахед"},{"cat":"War","en":"unmanned drone (formal word)","group":"weapon","note":"Literally 'pilot-less one'. The word the news uses; at the front people just say 'дрон'.","tr":"bezpilotnyk","ua":"безпілотник"},{"cat":"War","en":"explosion","tr":"vybukh","ua":"вибух"},{"cat":"War","en":"an incoming hit — a strike that got through","note":"Literally 'arrival'. When a missile or drone lands, channels report a 'приліт'.","tr":"prylit","ua":"приліт"},{"cat":"War","en":"air defense (acronym)","note":"The crews who shoot down missiles and drones over Ukrainian cities.","say":"пе пе о","std":"протиповітряна оборона","tr":"PPO","ua":"ППО"},{"cat":"War","en":"air defense (full phrase)","tr":"protypovitryana oborona","ua":"протиповітряна оборона"},{"cat":"War","en":"shelling / bombardment","tr":"obstril","ua":"обстріл"},{"cat":"War","en":"danger","group":"danger","tr":"nebezpeka","ua":"небезпека"},{"cat":"War","en":"careful! / caution!","group":"danger","tr":"oberezhno","ua":"обережно"},{"cat":"War","en":"evacuation","tr":"evakuatsiya","ua":"евакуація"},{"cat":"War","en":"curfew","note":"Ukrainian cities run curfews, typically midnight to 5 AM in Kyiv — nobody out on the street without a pass.","tr":"komendantska hodyna","ua":"комендантська година"},{"cat":"War","en":"checkpoint","tr":"blokpost","ua":"блокпост"},{"cat":"War","en":"soldier / military (adjective)","tr":"viyskovyy","ua":"військовий"},{"cat":"War","en":"wounded (a wounded person)","tr":"poranenyy","ua":"поранений"},{"cat":"War","en":"volunteer","note":"Ukraine runs on them — volunteers buy drones, vehicles and medical gear for the front with donated money.","tr":"volonter","ua":"волонтер"},{"cat":"War","en":"a donation (usually for the army or a fundraiser)","tr":"donat","ua":"донат"},{"cat":"War","en":"generator","group":"power","tr":"henerator","ua":"генератор"},{"cat":"War","en":"blackout","group":"power","tr":"blekaut","ua":"блекаут"},{"cat":"War","en":"the power is out (literally: there is no light)","group":"power","note":"Світло means both 'light' and, in everyday speech, electricity itself.","tr":"nemaye svitla","ua":"немає світла"},{"cat":"War","en":"all quiet / all calm","note":"Also sent as the radio code 4.5.0 — 'все спокійно', no losses, sector calm.","tr":"vse spokiyno","ua":"все спокійно"},{"cat":"War","en":"Putin is a dickhead (the chant)","note":"The stadium chant from 2014 that became a national slogan — you will hear it everywhere, and yes, it is exactly that rude.","tr":"putin — khuylo","ua":"путін — хуйло"}];
+const BY_UA = new Map(DECK.map(c => [c.ua, c]));
+const $ = id => document.getElementById(id);
+const groupsOf = c => !c.group ? [] : Array.isArray(c.group) ? c.group : [c.group];
+const shares = (a, b) => { const g = groupsOf(b); return groupsOf(a).some(x => g.includes(x)); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let S = { score: 0, answered: 0, streak: 0, best: 0, retry: [], boxes: {} };
+let cats = new Set(CATS), mode = "Mixed", dir = "UA -> EN";
+let card = null, opts = [], locked = false, timer = null, lastUa = null;
+
+// ---------------------------------------------------------- progress ----
+function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+    for (let i = 0; !raw && i < OLD_KEYS.length; i++) raw = localStorage.getItem(OLD_KEYS[i]);
+  } catch (e) {}
+  if (!raw) return;
+  try {
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== "object") return;
+    const n = { score: Number(p.score) || 0, streak: Number(p.streak) || 0, retry: [], boxes: {} };
+    n.answered = Math.max(Number(p.answered) || 0, n.score);
+    n.best = Math.max(Number(p.bestStreak || p.best_streak) || 0, n.streak);
+    const items = p.retryQueue || p.retry_queue || p.retry || [], seen = new Set();
+    for (const it of Array.isArray(items) ? items : []) {
+      const ua = typeof it === "string" ? it : (it && it.ua) ? String(it.ua) : null;
+      if (!ua || !BY_UA.has(ua) || seen.has(ua)) continue;
+      seen.add(ua);
+      const o = typeof it === "object" ? it : {};
+      n.retry.push({ ua, due_in: Number.isFinite(o.due_in) ? Math.max(0, o.due_in) : RETRY_GAP,
+                     hits: Number.isFinite(o.hits) ? Math.max(0, o.hits) : 0 });
+    }
+    if (p.boxes && typeof p.boxes === "object")
+      for (const [k, v] of Object.entries(p.boxes))
+        if (BY_UA.has(k)) n.boxes[k] = Math.min(5, Math.max(1, parseInt(v, 10) || 1));
+    S = n;
+  } catch (e) {}
+}
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      score: S.score, answered: S.answered, streak: S.streak, bestStreak: S.best,
+      retryQueue: S.retry, boxes: S.boxes }));
+  } catch (e) {}
+}
+const box = ua => S.boxes[ua] || 1;
+
+// ------------------------------------------------------------ engine ----
+function activePool() {
+  const p = DECK.filter(c => cats.has(c.cat));
+  return p.length ? p : DECK;
+}
+function pick(pool) {
+  const byUa = new Map(pool.map(c => [c.ua, c]));
+  for (const r of S.retry)
+    if (r.due_in <= 0 && byUa.has(r.ua) && (r.ua !== lastUa || pool.length === 1)) {
+      lastUa = r.ua; return [byUa.get(r.ua), true];
+    }
+  let cands = pool.filter(c => c.ua !== lastUa);
+  if (!cands.length) cands = pool;
+  const w = cands.map(c => BOX_W[box(c.ua)]);
+  let x = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
+  for (; i < cands.length - 1; i++) { x -= w[i]; if (x < 0) break; }
+  lastUa = cands[i].ua;
+  return [cands[i], false];
+}
+function choices(c) {
+  // Wrong answers never share a synonym group or an English meaning with the right one.
+  const ok = DECK.filter(d => d.ua !== c.ua && d.en !== c.en && !shares(d, c));
+  const same = ok.filter(d => d.cat === c.cat);
+  return shuffle(shuffle(same.length >= 3 ? same : ok).slice(0, 3).concat([c]));
+}
+function grade(c, correct) {
+  const ua = c.ua;
+  S.answered++;
+  const entry = S.retry.find(r => r.ua === ua);
+  for (const r of S.retry) if (r !== entry && r.due_in > 0) r.due_in--;
+  let msg;
+  if (correct) {
+    S.score++; S.streak++; S.best = Math.max(S.best, S.streak);
+    S.boxes[ua] = Math.min(5, box(ua) + 1);
+    if (entry) {
+      entry.hits++;
+      if (entry.hits >= HITS_TO_CLEAR) {
+        S.retry = S.retry.filter(r => r !== entry);
+        msg = `Cleared from the retry queue (${HITS_TO_CLEAR}/${HITS_TO_CLEAR}).`;
+      } else {
+        entry.due_in = RETRY_GAP;
+        msg = `Retry hit ${entry.hits}/${HITS_TO_CLEAR} — back in ${RETRY_GAP} cards.`;
+      }
+    } else msg = `Moved up to box ${S.boxes[ua]}/5.`;
+  } else {
+    S.streak = 0; S.boxes[ua] = 1;
+    if (entry) { entry.due_in = RETRY_GAP; entry.hits = 0; }
+    else S.retry.push({ ua, due_in: RETRY_GAP, hits: 0 });
+    msg = `Back to box 1 — retry in ${RETRY_GAP} cards.`;
+  }
+  save();
+  return msg;
+}
+
+// ------------------------------------------------------------- voice ----
+const sayFor = c => c.say || c.ua.split("(")[0].split(" / ")[0].replace(/[!?.\s]+$/, "").trim();
+function speak() {
+  if (!("speechSynthesis" in window) || !card) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(sayFor(card));
+    u.lang = "uk-UA"; u.rate = 0.92;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("uk"));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------- ui ----
+const btns = Array.from(document.querySelectorAll(".choice-btn"));
+const labels = btns.map(b => b.querySelector(".choice-label"));
+
+function stats() {
+  const m = DECK.filter(c => box(c.ua) >= 4).length;
+  const acc = S.answered ? Math.floor(100 * S.score / S.answered) + "%" : "—";
+  $("statsBar").innerHTML = "";
+  for (const t of [`Score ${S.score}/${S.answered} (${acc})`, `Streak ${S.streak} (best ${S.best})`,
+                   `Retry ${S.retry.length}`, `Mastered ${m}/${DECK.length}`]) {
+    const s = document.createElement("span"); s.textContent = t; $("statsBar").appendChild(s);
+  }
+}
+function setFeedback(title, color, note) {
+  $("fbTitle").textContent = title; $("fbTitle").style.color = color || ""; $("fbNote").textContent = note || "";
+}
+function next() {
+  clearTimeout(timer); timer = null;
+  const pool = activePool();
+  const [c, isRetry] = pick(pool);
+  card = c;
+  dir = mode === "Mixed" ? (Math.random() < 0.5 ? "UA -> EN" : "EN -> UA") : mode;
+  opts = choices(c);
+  locked = false;
+
+  $("catBadge").textContent = c.cat;
+  $("retryBadge").style.display = isRetry ? "inline-block" : "none";
+  $("warnBadge").style.display = c.verify ? "inline-block" : "none";
+  $("boxBadge").textContent = `Box ${box(c.ua)}/5`;
+  $("dirBadge").textContent = `${dir.replace("->", "→")} · ${pool.length} cards`;
+
+  if (dir === "UA -> EN") {
+    $("promptText").textContent = c.ua;
+    $("trText").textContent = c.tr;
+    $("stdText").textContent = c.std && c.std !== c.ua ? "Standard Ukrainian: " + c.std : "";
+    opts.forEach((o, i) => labels[i].textContent = o.en);
+    if ($("autoChk").checked) speak();
+  } else {
+    $("promptText").textContent = c.en;
+    $("trText").textContent = "";
+    $("stdText").textContent = "Pick the Ukrainian / Surzhyk word";
+    opts.forEach((o, i) => labels[i].textContent = `${o.ua}  (${o.tr})`);
+  }
+  $("promptText").style.color = "";
+  btns.forEach(b => b.classList.remove("btn-correct", "btn-wrong", "locked"));
+  setFeedback("Tap an answer (or press 1-4)", "", "");
+  stats();
+}
+function check(i) {
+  if (locked || !card || i < 0 || i >= opts.length) return;
+  locked = true;
+  const correct = opts[i].ua === card.ua;
+  const right = opts.findIndex(o => o.ua === card.ua);
+  btns.forEach(b => b.classList.add("locked"));
+  btns[i].classList.add(correct ? "btn-correct" : "btn-wrong");
+  if (!correct) btns[right].classList.add("btn-correct");
+
+  const status = grade(card, correct);
+  let reveal = `${card.ua}  (${card.tr})`;
+  if (card.std && card.std !== card.ua) reveal += `  |  Standard: ${card.std}`;
+  $("stdText").textContent = reveal;
+
+  const notes = [];
+  if (card.note) notes.push("💡 " + card.note);
+  if (card.verify) notes.push("⚠ Unverified card — confirm it before you trust it.");
+  if (correct) {
+    $("promptText").style.color = "#7dd87d";
+    setFeedback("✔ Точно! (Exactly!) — " + status, "#3fb950", notes.join("\n"));
+    timer = setTimeout(next, card.note ? AUTO_NOTE : AUTO_PLAIN);
+  } else {
+    $("promptText").style.color = "#e57373";
+    setFeedback(`✘ Мимо! (Missed) — ${card.ua} = ${card.en}. ${status}`, "#f85149", notes.join("\n"));
+  }
+  if (dir === "EN -> UA" && $("autoChk").checked) speak();
+  stats();
+}
+function advance() { clearTimeout(timer); timer = null; next(); }
+
+// ------------------------------------------------------------ wiring ----
+const chipsEl = $("chips");
+CATS.forEach(cat => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip on"; b.textContent = cat;
+  b.onclick = () => {
+    if (cats.has(cat)) { if (cats.size === 1) return; cats.delete(cat); } else cats.add(cat);
+    b.classList.toggle("on", cats.has(cat));
+    advance();
+  };
+  chipsEl.appendChild(b);
+});
+btns.forEach((b, i) => b.addEventListener("click", () => check(i)));
+$("modeSelect").onchange = e => { mode = e.target.value; advance(); };
+$("speakBtn").onclick = speak;
+$("nextBtn").onclick = advance;
+$("feedbackBox").addEventListener("click", e => { if (locked && e.target.id !== "nextBtn") advance(); });
+$("resetBtn").onclick = () => {
+  if (!confirm("Wipe score, streak, boxes and the retry queue?")) return;
+  S = { score: 0, answered: 0, streak: 0, best: 0, retry: [], boxes: {} };
+  save(); stats(); setFeedback("Progress wiped.", "", "");
+};
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("select,input")) return;
+  if (e.key >= "1" && e.key <= "4") { e.preventDefault(); check(Number(e.key) - 1); }
+  else if (e.key === " " || e.key === "Enter" || e.key === "n" || e.key === "N") { e.preventDefault(); advance(); }
+  else if (e.key === "r" || e.key === "R") speak();
+});
+if (!("speechSynthesis" in window)) { $("speakBtn").disabled = true; $("speakBtn").textContent = "🔇 No voice"; }
+
+document.title = `Ukrainian Trainer (Beginner) — ${DECK.length} cards`;
+load();
+next();
+</script>
+</body>
+</html>
