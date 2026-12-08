@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ucraniano — Entrenador para Hispanohablantes</title>
+<style>
+:root {
+      --bg-main: #0d1117;
+      --bg-card: #161b22;
+      --bg-btn: #21262d;
+      --bg-btn-hover: #30363d;
+      --border: #30363d;
+      --text-main: #f0f6fc;
+      --text-muted: #8b949e;
+      --accent: #58a6ff;
+      --purple: #d2a8ff;
+      --green: #2ea043;
+      --green-border: #3fb950;
+      --red: #da3633;
+      --red-border: #f85149;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 600px;
+      padding: 12px 14px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .select-group {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    select, .audio-btn {
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .audio-btn {
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .audio-btn:active {
+      background: var(--bg-btn-hover);
+    }
+
+    .auto-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent);
+      border-top: 1px solid var(--border);
+      padding-top: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .card-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .badges-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .badge-left {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .cat-badge {
+      background: #1f6feb;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    .retry-badge {
+      background: #9e6a03;
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 5px;
+      display: none;
+    }
+
+    .box-badge {
+      background: var(--bg-btn);
+      color: var(--text-muted);
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+    }
+
+    .dir-badge {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    .prompt-text {
+      font-size: 1.75rem;
+      font-weight: 800;
+      text-align: center;
+      margin: 10px 0 4px;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+
+    .std-text {
+      font-size: 0.95rem;
+      color: var(--purple);
+      font-style: italic;
+      text-align: center;
+      min-height: 1.3em;
+    }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      background: var(--bg-btn);
+      color: var(--text-main);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      line-height: 1.3;
+    }
+
+    @media (hover: hover) {
+      .choice-btn:not(.locked):hover {
+        background: var(--bg-btn-hover);
+      }
+    }
+
+    .choice-num {
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      min-width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      background: rgba(255, 255, 255, 0.08);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .choice-btn.btn-correct {
+      background-color: var(--green) !important;
+      border-color: var(--green-border) !important;
+      color: #ffffff !important;
+    }
+
+    .choice-btn.btn-correct .choice-num {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+    }
+
+    .choice-btn.btn-wrong {
+      background-color: var(--red) !important;
+      border-color: var(--red-border) !important;
+      color: #ffffff !important;
+    }
+
+    .choice-btn.btn-wrong .choice-num {
+      background: rgba(0, 0, 0, 0.25);
+      color: #ffffff;
+    }
+
+    .feedback-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      min-height: 84px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .feedback-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .feedback-note {
+      font-size: 0.9rem;
+      color: var(--text-main);
+      line-height: 1.38;
+    }
+
+    .skip-hint {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-align: right;
+      margin-top: 2px;
+      display: none;
+    }
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--bg-btn);color:var(--text-muted);border:1px solid var(--border);border-radius:999px;padding:5px 11px;font-size:.8rem;font-weight:700;cursor:pointer}
+.chip.on{background:#1f6feb;border-color:#1f6feb;color:#fff}
+.tr-text{font-size:1.05rem;color:var(--text-muted);font-style:italic;text-align:center;min-height:1.3em}
+.warn-badge{background:#d29922;color:#000;font-size:.75rem;font-weight:700;padding:3px 8px;border-radius:5px;display:none}
+.badge-left{flex-wrap:wrap}
+.fb-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px}
+.next-btn,.reset-btn{background:var(--bg-btn);color:var(--text-main);border:1px solid var(--border);border-radius:6px;padding:7px 12px;font-size:.85rem;font-weight:700;cursor:pointer}
+.reset-btn{color:var(--text-muted);font-weight:600;font-size:.78rem}
+.feedback-box{cursor:default}
+.feedback-note{white-space:pre-line}
+</style>
+</head>
+<body>
+<div class="app-container">
+  <div class="top-bar">
+    <div class="chips" id="chips"></div>
+    <div class="controls-row">
+      <div class="select-group">
+        <select id="modeSelect" aria-label="Quiz mode">
+          <option value="Mixed">Modo: Mixto</option>
+          <option value="UA -> ES">UA → ES</option>
+          <option value="ES -> UA">ES → UA</option>
+        </select>
+        <button type="button" class="audio-btn" id="speakBtn">🔊 Escuchar</button>
+        <label class="auto-label"><input type="checkbox" id="autoChk" /> Auto</label>
+      </div>
+      <button type="button" class="reset-btn" id="resetBtn">Borrar progreso</button>
+    </div>
+    <div class="stats-row" id="statsBar"></div>
+  </div>
+
+  <div class="card-box">
+    <div class="badges-row">
+      <div class="badge-left">
+        <span class="cat-badge" id="catBadge"></span>
+        <span class="retry-badge" id="retryBadge">🔁 REPASO</span>
+        <span class="warn-badge" id="warnBadge">⚠ UNVERIFIED</span>
+        <span class="box-badge" id="boxBadge"></span>
+      </div>
+      <span class="dir-badge" id="dirBadge"></span>
+    </div>
+    <div class="prompt-text" id="promptText"></div>
+    <div class="tr-text" id="trText"></div>
+    <div class="std-text" id="stdText"></div>
+  </div>
+
+  <div class="choices-list" id="choicesList">
+    <button type="button" class="choice-btn"><span class="choice-num">1</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">2</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">3</span><span class="choice-label"></span></button>
+    <button type="button" class="choice-btn"><span class="choice-num">4</span><span class="choice-label"></span></button>
+  </div>
+
+  <div class="feedback-box" id="feedbackBox">
+    <div class="feedback-title" id="fbTitle"></div>
+    <div class="feedback-note" id="fbNote"></div>
+    <div class="fb-actions">
+      <span class="skip-hint" id="skipHint" style="display:block;margin:0">Los fallos te esperan. Espacio / Enter / N = siguiente</span>
+      <button type="button" class="next-btn" id="nextBtn">Siguiente ▸</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const STORAGE_KEY = "espanol_ucraniano_progress_v1";
+const OLD_KEYS = [];
+const CATS = ["Turismo", "Militar", "Banca"];
+const BOX_W = { 1: 16, 2: 8, 3: 4, 4: 2, 5: 1 };
+const RETRY_GAP = 3, HITS_TO_CLEAR = 2, AUTO_NOTE = 6000, AUTO_PLAIN = 3500;
+
+// Card fields: ua, tr, en, cat, std (standard form), group (synonym cluster),
+// note, verify (true = unverified), say (speech override).
+const DECK = [{"cat":"Turismo","en":"hola","note":"El saludo informal de todos los días.","tr":"pryvit","ua":"привіт"},{"cat":"Turismo","en":"buenos días (por la mañana)","group":"daypart","tr":"dobroho ranku","ua":"доброго ранку"},{"cat":"Turismo","en":"buen día / buenas tardes","group":"daypart","note":"Sirve desde media mañana hasta que cae el sol.","tr":"dobryy den","ua":"добрий день"},{"cat":"Turismo","en":"buenas noches (al llegar, de noche)","group":"daypart","tr":"dobryy vechir","ua":"добрий вечір"},{"cat":"Turismo","en":"buenas noches (al irse a dormir)","group":"daypart","tr":"na dobranich","ua":"на добраніч"},{"cat":"Turismo","en":"adiós (formal)","group":"bye","tr":"do pobachennya","ua":"до побачення"},{"cat":"Turismo","en":"chao (informal)","group":"bye","tr":"buvay","ua":"бувай"},{"cat":"Turismo","en":"gracias","note":"Nada de 'spasibo': eso es ruso. En ucraniano, дякую.","tr":"dyakuyu","ua":"дякую"},{"cat":"Turismo","en":"muchas gracias","tr":"duzhe dyakuyu","ua":"дуже дякую"},{"cat":"Turismo","en":"por favor / de nada","note":"Una sola frase hace los dos trabajos: sirve para pedir y para responder a un 'gracias'.","tr":"bud laska","ua":"будь ласка"},{"cat":"Turismo","en":"perdón / disculpe","tr":"pereproshuyu","ua":"перепрошую"},{"cat":"Turismo","en":"sí","note":"En ruso sería 'da'. Escuchar 'tak' es una de las señales más rápidas de que alguien habla ucraniano.","tr":"tak","ua":"так"},{"cat":"Turismo","en":"no","tr":"ni","ua":"ні"},{"cat":"Turismo","en":"¿cómo estás?","note":"Literalmente '¿cómo van las cosas?'. El equivalente colombiano sería '¿qué más?'.","tr":"yak spravy?","ua":"як справи?"},{"cat":"Turismo","en":"me llamo...","tr":"mene zvaty...","ua":"мене звати..."},{"cat":"Turismo","en":"soy de Colombia","tr":"ya z Kolumbiyi","ua":"я з Колумбії"},{"cat":"Turismo","en":"¿habla español?","tr":"vy hovoryte ispanskoyu?","ua":"ви говорите іспанською?"},{"cat":"Turismo","en":"no entiendo","group":"understand","tr":"ya ne rozumiyu","ua":"я не розумію"},{"cat":"Turismo","en":"no hablo ucraniano","group":"understand","tr":"ya ne hovoryu ukrayinskoyu","ua":"я не говорю українською"},{"cat":"Turismo","en":"repita, por favor","group":"understand","tr":"povtorit, bud laska","ua":"повторіть, будь ласка"},{"cat":"Turismo","en":"¿dónde está...?","group":"where","tr":"de...?","ua":"де...?"},{"cat":"Turismo","en":"¿dónde está el baño?","group":"where","tr":"de tualet?","ua":"де туалет?"},{"cat":"Turismo","en":"¿dónde está la estación de tren?","group":"where","tr":"de vokzal?","ua":"де вокзал?"},{"cat":"Turismo","en":"el hotel","group":"place","tr":"hotel","ua":"готель"},{"cat":"Turismo","en":"el aeropuerto","group":"place","tr":"aeroport","ua":"аеропорт"},{"cat":"Turismo","en":"el taxi","group":"transport","tr":"taksi","ua":"таксі"},{"cat":"Turismo","en":"el bus","group":"transport","tr":"avtobus","ua":"автобус"},{"cat":"Turismo","en":"el tren","group":"transport","tr":"poyizd","ua":"поїзд"},{"cat":"Turismo","en":"el tiquete / boleto","note":"En Colombia, 'tiquete'; en Ucrania se compra en la каса (la taquilla).","tr":"kvytok","ua":"квиток"},{"cat":"Turismo","en":"¿cuánto cuesta?","note":"En Colombia se pregunta '¿cuánto vale?'; en ucraniano es '¿cuánto cuesta?'.","tr":"skilky tse koshtuye?","ua":"скільки це коштує?"},{"cat":"Turismo","en":"caro","group":"price","tr":"doroho","ua":"дорого"},{"cat":"Turismo","en":"barato","group":"price","tr":"deshevo","ua":"дешево"},{"cat":"Turismo","en":"la cuenta, por favor","tr":"rakhunok, bud laska","ua":"рахунок, будь ласка"},{"cat":"Turismo","en":"el agua","group":"drink","tr":"voda","ua":"вода"},{"cat":"Turismo","en":"el café","group":"drink","note":"Colombia produce de los mejores cafés del mundo — y en Ucrania la кава también es asunto serio.","tr":"kava","ua":"кава"},{"cat":"Turismo","en":"el té","group":"drink","tr":"chay","ua":"чай"},{"cat":"Turismo","en":"el pan","tr":"khlib","ua":"хліб"},{"cat":"Turismo","en":"¡buen provecho!","tr":"smachnoho!","ua":"смачного!"},{"cat":"Turismo","en":"a la izquierda","group":"direction","tr":"livoruch","ua":"ліворуч"},{"cat":"Turismo","en":"a la derecha","group":"direction","tr":"pravoruch","ua":"праворуч"},{"cat":"Turismo","en":"derecho / recto","group":"direction","tr":"pryamo","ua":"прямо"},{"cat":"Turismo","en":"¡ayuda!","group":"help","tr":"dopomozhit!","ua":"допоможіть!"},{"cat":"Turismo","en":"la farmacia","group":"place","note":"En Colombia también se dice 'droguería'; en Ucrania, аптека.","tr":"apteka","ua":"аптека"},{"cat":"Turismo","en":"el hospital","group":"place","tr":"likarnya","ua":"лікарня"},{"cat":"Turismo","en":"hoy","group":"time","tr":"syohodni","ua":"сьогодні"},{"cat":"Turismo","en":"mañana","group":"time","tr":"zavtra","ua":"завтра"},{"cat":"Turismo","en":"ahora","group":"time","tr":"zaraz","ua":"зараз"},{"cat":"Turismo","en":"abierto (letrero)","group":"sign","tr":"vidkryto","ua":"відкрито"},{"cat":"Turismo","en":"cerrado (letrero)","group":"sign","tr":"zachyneno","ua":"зачинено"},{"cat":"Turismo","en":"entrada (letrero)","group":"sign","tr":"vkhid","ua":"вхід"},{"cat":"Turismo","en":"salida (letrero)","group":"sign","tr":"vykhid","ua":"вихід"},{"cat":"Turismo","en":"uno (1)","group":"number","tr":"odyn","ua":"один"},{"cat":"Turismo","en":"dos (2)","group":"number","tr":"dva","ua":"два"},{"cat":"Turismo","en":"tres (3)","group":"number","tr":"try","ua":"три"},{"cat":"Turismo","en":"cuatro (4)","group":"number","tr":"chotyry","ua":"чотири"},{"cat":"Turismo","en":"cinco (5)","group":"number","tr":"pyat","ua":"п'ять"},{"cat":"Turismo","en":"diez (10)","group":"number","tr":"desyat","ua":"десять"},{"cat":"Turismo","en":"cien (100)","group":"number","tr":"sto","ua":"сто"},{"cat":"Turismo","en":"mil (1000)","group":"number","tr":"tysyacha","ua":"тисяча"},{"cat":"Militar","en":"¡Gloria a Ucrania!","group":"glory","note":"El saludo nacional desde 2014. La respuesta es siempre 'Героям слава!'.","tr":"Slava Ukrayini!","ua":"Слава Україні!"},{"cat":"Militar","en":"¡Gloria a los héroes!","group":"glory","note":"La respuesta a 'Слава Україні!'. Se dicen en pareja.","tr":"Heroyam slava!","ua":"Героям слава!"},{"cat":"Militar","en":"la victoria","tr":"peremoha","ua":"перемога"},{"cat":"Militar","en":"las Fuerzas Armadas de Ucrania","say":"зе ес у","std":"Збройні сили України","tr":"ZSU","ua":"ЗСУ"},{"cat":"Militar","en":"el militar / el soldado (en general)","tr":"viyskovyy","ua":"військовий"},{"cat":"Militar","en":"el soldado","tr":"soldat","ua":"солдат"},{"cat":"Militar","en":"el oficial","tr":"ofitser","ua":"офіцер"},{"cat":"Militar","en":"el comandante","tr":"komandyr","ua":"командир"},{"cat":"Militar","en":"los compañeros de armas","note":"Literalmente 'hermanos jurados'. Es como se llaman entre sí los soldados ucranianos.","tr":"pobratymy","ua":"побратими"},{"cat":"Militar","en":"la alerta aérea","group":"alert","tr":"povitryana tryvoha","ua":"повітряна тривога"},{"cat":"Militar","en":"la alarma / la alerta","group":"alert","tr":"tryvoha","ua":"тривога"},{"cat":"Militar","en":"fin de la alerta","group":"alert","note":"El mensaje que toda Kyiv espera después de un ataque.","tr":"vidbiy tryvohy","ua":"відбій тривоги"},{"cat":"Militar","en":"el refugio","group":"shelter","note":"La palabra de los letreros que indican dónde resguardarse durante una alerta.","tr":"ukryttya","ua":"укриття"},{"cat":"Militar","en":"el refugio antibombas","group":"shelter","tr":"bomboskhovyshche","ua":"бомбосховище"},{"cat":"Militar","en":"el sótano","group":"shelter","tr":"pidval","ua":"підвал"},{"cat":"Militar","en":"el misil / el cohete","group":"weapon","tr":"raketa","ua":"ракета"},{"cat":"Militar","en":"el dron","group":"weapon","tr":"dron","ua":"дрон"},{"cat":"Militar","en":"el Shahed (dron kamikaze de diseño iraní)","group":"weapon","note":"Lento y ruidoso: Rusia los lanza contra las ciudades ucranianas casi cada noche. Los apodan 'мопед' (la moto) por el sonido del motor.","tr":"shakhed","ua":"шахед"},{"cat":"Militar","en":"el dron (palabra formal)","group":"weapon","note":"Literalmente 'el sin piloto'. Es la palabra de las noticias; en el frente dicen nomás 'дрон'.","tr":"bezpilotnyk","ua":"безпілотник"},{"cat":"Militar","en":"la explosión","tr":"vybukh","ua":"вибух"},{"cat":"Militar","en":"el impacto (cuando algo logra pegar)","note":"Literalmente 'la llegada'. Así reportan los canales cuando un misil o dron alcanza su blanco.","tr":"prylit","ua":"приліт"},{"cat":"Militar","en":"la defensa antiaérea","note":"Los equipos que derriban misiles y drones sobre las ciudades ucranianas.","say":"пе пе о","std":"протиповітряна оборона","tr":"PPO","ua":"ППО"},{"cat":"Militar","en":"el bombardeo","tr":"obstril","ua":"обстріл"},{"cat":"Militar","en":"el frente","tr":"front","ua":"фронт"},{"cat":"Militar","en":"la línea cero (el frente mismo)","note":"Donde las trincheras quedan cara a cara con el enemigo.","tr":"na nuli","ua":"на нулі"},{"cat":"Militar","en":"la trinchera","tr":"okop","ua":"окоп"},{"cat":"Militar","en":"el chaleco antibalas","group":"gear","tr":"bronezhylet","ua":"бронежилет"},{"cat":"Militar","en":"el casco","group":"gear","tr":"sholom","ua":"шолом"},{"cat":"Militar","en":"el torniquete","group":"gear","note":"Cada soldado lleva al menos dos. Salva vidas en minutos.","tr":"turniket","ua":"турнікет"},{"cat":"Militar","en":"el herido","group":"medical","tr":"poranenyy","ua":"поранений"},{"cat":"Militar","en":"el caído (muerto en combate)","group":"medical","tr":"zahyblyy","ua":"загиблий"},{"cat":"Militar","en":"la evacuación","tr":"evakuatsiya","ua":"евакуація"},{"cat":"Militar","en":"el toque de queda","note":"En Kyiv suele correr de medianoche a 5 a.m.: nadie en la calle sin permiso.","tr":"komendantska hodyna","ua":"комендантська година"},{"cat":"Militar","en":"el puesto de control","note":"En Colombia: 'el retén'.","tr":"blokpost","ua":"блокпост"},{"cat":"Militar","en":"el peligro","group":"danger","tr":"nebezpeka","ua":"небезпека"},{"cat":"Militar","en":"¡cuidado!","group":"danger","tr":"oberezhno","ua":"обережно"},{"cat":"Militar","en":"el voluntario","note":"Ucrania funciona con ellos: compran drones, vehículos y equipo médico con donaciones.","tr":"volonter","ua":"волонтер"},{"cat":"Militar","en":"todo tranquilo / sin novedad","note":"En clave de radio se dice 4.5.0: sector en calma, sin bajas.","tr":"vse spokiyno","ua":"все спокійно"},{"cat":"Banca","en":"el banco","tr":"bank","ua":"банк"},{"cat":"Banca","en":"el dinero / la plata","group":"money","note":"En Colombia, 'la plata'. En ucraniano, гроші siempre va en plural.","tr":"hroshi","ua":"гроші"},{"cat":"Banca","en":"la grivna (moneda de Ucrania)","group":"money","note":"Se escribe ₴ y en clave bancaria, UAH. Una grivna son 100 kopiks.","tr":"hryvnya","ua":"гривня"},{"cat":"Banca","en":"el kopik (el centavo de la grivna)","group":"money","tr":"kopiyka","ua":"копійка"},{"cat":"Banca","en":"el dólar","group":"money","tr":"dolar","ua":"долар"},{"cat":"Banca","en":"el euro","group":"money","tr":"yevro","ua":"євро"},{"cat":"Banca","en":"el peso (colombiano)","group":"money","tr":"peso","ua":"песо"},{"cat":"Banca","en":"el efectivo","group":"money","note":"'Plata en efectivo', como se dice en Colombia.","tr":"hotivka","ua":"готівка"},{"cat":"Banca","en":"la cuenta","group":"account","tr":"rakhunok","ua":"рахунок"},{"cat":"Banca","en":"la cuenta de ahorros","group":"account","note":"La cuenta de casi todo el mundo, en Colombia y en Ucrania.","tr":"oshchadnyy rakhunok","ua":"ощадний рахунок"},{"cat":"Banca","en":"la cuenta corriente","group":"account","tr":"potochnyy rakhunok","ua":"поточний рахунок"},{"cat":"Banca","en":"la tarjeta","group":"card","tr":"kartka","ua":"картка"},{"cat":"Banca","en":"la tarjeta de crédito","group":"card","tr":"kredytna kartka","ua":"кредитна картка"},{"cat":"Banca","en":"la tarjeta débito","group":"card","tr":"debetova kartka","ua":"дебетова картка"},{"cat":"Banca","en":"el cajero automático","note":"En Colombia se dice simplemente 'el cajero'.","tr":"bankomat","ua":"банкомат"},{"cat":"Banca","en":"el datáfono / terminal de pago","note":"En Colombia, 'el datáfono': el aparato donde se pasa la tarjeta en la tienda.","tr":"terminal","ua":"термінал"},{"cat":"Banca","en":"la clave (el PIN de la tarjeta)","note":"En Colombia, 'la clave'. Nunca se comparte con nadie.","tr":"pin-kod","ua":"пін-код"},{"cat":"Banca","en":"el saldo","group":"saldo","tr":"balans","ua":"баланс"},{"cat":"Banca","en":"lo que queda en la cuenta","group":"saldo","tr":"zalyshok","ua":"залишок"},{"cat":"Banca","en":"la transferencia","group":"transfer","tr":"perekaz","ua":"переказ"},{"cat":"Banca","en":"el giro / la remesa","group":"transfer","note":"Lo que se envía a la familia desde el exterior: en Colombia, 'el giro' o 'la remesa'.","tr":"hroshovyy perekaz","ua":"грошовий переказ"},{"cat":"Banca","en":"enviar dinero","group":"verb","tr":"nadsylaty hroshi","ua":"надсилати гроші"},{"cat":"Banca","en":"retirar plata / sacar dinero","group":"verb","note":"En Colombia: 'retirar' del cajero o de la cuenta.","tr":"znyaty hroshi","ua":"зняти гроші"},{"cat":"Banca","en":"consignar / depositar dinero","group":"verb","note":"En Colombia se dice 'consignar', no 'depositar'.","tr":"poklasty hroshi na rakhunok","ua":"покласти гроші на рахунок"},{"cat":"Banca","en":"los intereses","group":"loan","tr":"vidsotky","ua":"відсотки"},{"cat":"Banca","en":"el crédito / el préstamo","group":"loan","tr":"kredyt","ua":"кредит"},{"cat":"Banca","en":"la deuda","group":"loan","tr":"borh","ua":"борг"},{"cat":"Banca","en":"el cambio de moneda","group":"exchange","tr":"obmin valyut","ua":"обмін валют"},{"cat":"Banca","en":"la tasa de cambio","group":"exchange","note":"Cuántas grivnas dan por un dólar o por un euro.","tr":"kurs obminu","ua":"курс обміну"},{"cat":"Banca","en":"el recibo / el comprobante","note":"El papelito que queda después de consignar o pagar.","tr":"kvytantsiya","ua":"квитанція"},{"cat":"Banca","en":"el pago","tr":"oplata","ua":"оплата"},{"cat":"Banca","en":"pagar","group":"verb","tr":"splatyty","ua":"сплатити"},{"cat":"Banca","en":"ahorrar","group":"verb","tr":"zaoshchadzhuvaty","ua":"заощаджувати"},{"cat":"Banca","en":"gastar","group":"verb","tr":"vytrachaty","ua":"витрачати"},{"cat":"Banca","en":"la billetera","tr":"hamanets","ua":"гаманець"},{"cat":"Banca","en":"la app del banco / banca móvil","note":"En Colombia: Nequi, Daviplata. En Ucrania: Privat24 y monobank — casi nadie usa efectivo ya.","tr":"mobilnyy bankinh","ua":"мобільний банкінг"},{"cat":"Banca","en":"la comisión (lo que cobra el banco)","note":"Lo que el banco o la casa de giros se queda por la transferencia.","tr":"komisiya","ua":"комісія"},{"cat":"Banca","en":"la firma","tr":"pidpys","ua":"підпис"},{"cat":"Banca","en":"la sucursal / la oficina del banco","tr":"viddilennya banku","ua":"відділення банку"}];
+const BY_UA = new Map(DECK.map(c => [c.ua, c]));
+const $ = id => document.getElementById(id);
+const groupsOf = c => !c.group ? [] : Array.isArray(c.group) ? c.group : [c.group];
+const shares = (a, b) => { const g = groupsOf(b); return groupsOf(a).some(x => g.includes(x)); };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+let S = { score: 0, answered: 0, streak: 0, best: 0, retry: [], boxes: {} };
+let cats = new Set(CATS), mode = "Mixed", dir = "UA -> ES";
+let card = null, opts = [], locked = false, timer = null, lastUa = null;
+
+// ---------------------------------------------------------- progress ----
+function load() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(STORAGE_KEY);
+    for (let i = 0; !raw && i < OLD_KEYS.length; i++) raw = localStorage.getItem(OLD_KEYS[i]);
+  } catch (e) {}
+  if (!raw) return;
+  try {
+    const p = JSON.parse(raw);
+    if (!p || typeof p !== "object") return;
+    const n = { score: Number(p.score) || 0, streak: Number(p.streak) || 0, retry: [], boxes: {} };
+    n.answered = Math.max(Number(p.answered) || 0, n.score);
+    n.best = Math.max(Number(p.bestStreak || p.best_streak) || 0, n.streak);
+    const items = p.retryQueue || p.retry_queue || p.retry || [], seen = new Set();
+    for (const it of Array.isArray(items) ? items : []) {
+      const ua = typeof it === "string" ? it : (it && it.ua) ? String(it.ua) : null;
+      if (!ua || !BY_UA.has(ua) || seen.has(ua)) continue;
+      seen.add(ua);
+      const o = typeof it === "object" ? it : {};
+      n.retry.push({ ua, due_in: Number.isFinite(o.due_in) ? Math.max(0, o.due_in) : RETRY_GAP,
+                     hits: Number.isFinite(o.hits) ? Math.max(0, o.hits) : 0 });
+    }
+    if (p.boxes && typeof p.boxes === "object")
+      for (const [k, v] of Object.entries(p.boxes))
+        if (BY_UA.has(k)) n.boxes[k] = Math.min(5, Math.max(1, parseInt(v, 10) || 1));
+    S = n;
+  } catch (e) {}
+}
+function save() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      score: S.score, answered: S.answered, streak: S.streak, bestStreak: S.best,
+      retryQueue: S.retry, boxes: S.boxes }));
+  } catch (e) {}
+}
+const box = ua => S.boxes[ua] || 1;
+
+// ------------------------------------------------------------ engine ----
+function activePool() {
+  const p = DECK.filter(c => cats.has(c.cat));
+  return p.length ? p : DECK;
+}
+function pick(pool) {
+  const byUa = new Map(pool.map(c => [c.ua, c]));
+  for (const r of S.retry)
+    if (r.due_in <= 0 && byUa.has(r.ua) && (r.ua !== lastUa || pool.length === 1)) {
+      lastUa = r.ua; return [byUa.get(r.ua), true];
+    }
+  let cands = pool.filter(c => c.ua !== lastUa);
+  if (!cands.length) cands = pool;
+  const w = cands.map(c => BOX_W[box(c.ua)]);
+  let x = Math.random() * w.reduce((a, b) => a + b, 0), i = 0;
+  for (; i < cands.length - 1; i++) { x -= w[i]; if (x < 0) break; }
+  lastUa = cands[i].ua;
+  return [cands[i], false];
+}
+function choices(c) {
+  // Wrong answers never share a synonym group or an English meaning with the right one.
+  const ok = DECK.filter(d => d.ua !== c.ua && d.en !== c.en && !shares(d, c));
+  const same = ok.filter(d => d.cat === c.cat);
+  return shuffle(shuffle(same.length >= 3 ? same : ok).slice(0, 3).concat([c]));
+}
+function grade(c, correct) {
+  const ua = c.ua;
+  S.answered++;
+  const entry = S.retry.find(r => r.ua === ua);
+  for (const r of S.retry) if (r !== entry && r.due_in > 0) r.due_in--;
+  let msg;
+  if (correct) {
+    S.score++; S.streak++; S.best = Math.max(S.best, S.streak);
+    S.boxes[ua] = Math.min(5, box(ua) + 1);
+    if (entry) {
+      entry.hits++;
+      if (entry.hits >= HITS_TO_CLEAR) {
+        S.retry = S.retry.filter(r => r !== entry);
+        msg = `Salió de la cola de repaso (${HITS_TO_CLEAR}/${HITS_TO_CLEAR}).`;
+      } else {
+        entry.due_in = RETRY_GAP;
+        msg = `Acierto de repaso ${entry.hits}/${HITS_TO_CLEAR} — vuelve en ${RETRY_GAP} tarjetas.`;
+      }
+    } else msg = `Subió a la caja ${S.boxes[ua]}/5.`;
+  } else {
+    S.streak = 0; S.boxes[ua] = 1;
+    if (entry) { entry.due_in = RETRY_GAP; entry.hits = 0; }
+    else S.retry.push({ ua, due_in: RETRY_GAP, hits: 0 });
+    msg = `Volvió a la caja 1 — se repite en ${RETRY_GAP} tarjetas.`;
+  }
+  save();
+  return msg;
+}
+
+// ------------------------------------------------------------- voice ----
+const sayFor = c => c.say || c.ua.split("(")[0].split(" / ")[0].replace(/[!?.\s]+$/, "").trim();
+function speak() {
+  if (!("speechSynthesis" in window) || !card) return;
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(sayFor(card));
+    u.lang = "uk-UA"; u.rate = 0.92;
+    const v = speechSynthesis.getVoices().find(v => v.lang && v.lang.toLowerCase().startsWith("uk"));
+    if (v) u.voice = v;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+// ---------------------------------------------------------------- ui ----
+const btns = Array.from(document.querySelectorAll(".choice-btn"));
+const labels = btns.map(b => b.querySelector(".choice-label"));
+
+function stats() {
+  const m = DECK.filter(c => box(c.ua) >= 4).length;
+  const acc = S.answered ? Math.floor(100 * S.score / S.answered) + "%" : "—";
+  $("statsBar").innerHTML = "";
+  for (const t of [`Puntos ${S.score}/${S.answered} (${acc})`, `Racha ${S.streak} (récord ${S.best})`,
+                   `Repaso ${S.retry.length}`, `Dominadas ${m}/${DECK.length}`]) {
+    const s = document.createElement("span"); s.textContent = t; $("statsBar").appendChild(s);
+  }
+}
+function setFeedback(title, color, note) {
+  $("fbTitle").textContent = title; $("fbTitle").style.color = color || ""; $("fbNote").textContent = note || "";
+}
+function next() {
+  clearTimeout(timer); timer = null;
+  const pool = activePool();
+  const [c, isRetry] = pick(pool);
+  card = c;
+  dir = mode === "Mixed" ? (Math.random() < 0.5 ? "UA -> ES" : "ES -> UA") : mode;
+  opts = choices(c);
+  locked = false;
+
+  $("catBadge").textContent = c.cat;
+  $("retryBadge").style.display = isRetry ? "inline-block" : "none";
+  $("warnBadge").style.display = c.verify ? "inline-block" : "none";
+  $("boxBadge").textContent = `Caja ${box(c.ua)}/5`;
+  $("dirBadge").textContent = `${dir.replace("->", "→")} · ${pool.length} cards`;
+
+  if (dir === "UA -> ES") {
+    $("promptText").textContent = c.ua;
+    $("trText").textContent = c.tr;
+    $("stdText").textContent = c.std && c.std !== c.ua ? "Ucraniano estándar: " + c.std : "";
+    opts.forEach((o, i) => labels[i].textContent = o.en);
+    if ($("autoChk").checked) speak();
+  } else {
+    $("promptText").textContent = c.en;
+    $("trText").textContent = "";
+    $("stdText").textContent = "Elige la palabra en ucraniano";
+    opts.forEach((o, i) => labels[i].textContent = `${o.ua}  (${o.tr})`);
+  }
+  $("promptText").style.color = "";
+  btns.forEach(b => b.classList.remove("btn-correct", "btn-wrong", "locked"));
+  setFeedback("Toca una respuesta (o pulsa 1-4)", "", "");
+  stats();
+}
+function check(i) {
+  if (locked || !card || i < 0 || i >= opts.length) return;
+  locked = true;
+  const correct = opts[i].ua === card.ua;
+  const right = opts.findIndex(o => o.ua === card.ua);
+  btns.forEach(b => b.classList.add("locked"));
+  btns[i].classList.add(correct ? "btn-correct" : "btn-wrong");
+  if (!correct) btns[right].classList.add("btn-correct");
+
+  const status = grade(card, correct);
+  let reveal = `${card.ua}  (${card.tr})`;
+  if (card.std && card.std !== card.ua) reveal += `  |  Estándar: ${card.std}`;
+  $("stdText").textContent = reveal;
+
+  const notes = [];
+  if (card.note) notes.push("💡 " + card.note);
+  if (card.verify) notes.push("⚠ Tarjeta sin verificar — confírmala antes de confiar en ella.");
+  if (correct) {
+    $("promptText").style.color = "#7dd87d";
+    setFeedback("✔ ¡Exacto! — " + status, "#3fb950", notes.join("\n"));
+    timer = setTimeout(next, card.note ? AUTO_NOTE : AUTO_PLAIN);
+  } else {
+    $("promptText").style.color = "#e57373";
+    setFeedback(`✘ ¡Fallaste! — ${card.ua} = ${card.en}. ${status}`, "#f85149", notes.join("\n"));
+  }
+  if (dir === "ES -> UA" && $("autoChk").checked) speak();
+  stats();
+}
+function advance() { clearTimeout(timer); timer = null; next(); }
+
+// ------------------------------------------------------------ wiring ----
+const chipsEl = $("chips");
+CATS.forEach(cat => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip on"; b.textContent = cat;
+  b.onclick = () => {
+    if (cats.has(cat)) { if (cats.size === 1) return; cats.delete(cat); } else cats.add(cat);
+    b.classList.toggle("on", cats.has(cat));
+    advance();
+  };
+  chipsEl.appendChild(b);
+});
+btns.forEach((b, i) => b.addEventListener("click", () => check(i)));
+$("modeSelect").onchange = e => { mode = e.target.value; advance(); };
+$("speakBtn").onclick = speak;
+$("nextBtn").onclick = advance;
+$("feedbackBox").addEventListener("click", e => { if (locked && e.target.id !== "nextBtn") advance(); });
+$("resetBtn").onclick = () => {
+  if (!confirm("¿Borrar puntos, racha, cajas y la cola de repaso?")) return;
+  S = { score: 0, answered: 0, streak: 0, best: 0, retry: [], boxes: {} };
+  save(); stats(); setFeedback("Progreso borrado.", "", "");
+};
+document.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.target.closest("select,input")) return;
+  if (e.key >= "1" && e.key <= "4") { e.preventDefault(); check(Number(e.key) - 1); }
+  else if (e.key === " " || e.key === "Enter" || e.key === "n" || e.key === "N") { e.preventDefault(); advance(); }
+  else if (e.key === "r" || e.key === "R") speak();
+});
+if (!("speechSynthesis" in window)) { $("speakBtn").disabled = true; $("speakBtn").textContent = "🔇 Sin voz"; }
+
+document.title = `Ucraniano para Hispanohablantes — ${DECK.length} tarjetas`;
+load();
+next();
+</script>
+</body>
+</html>
